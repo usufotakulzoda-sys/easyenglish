@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="tg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173b70">
+<title>Easy English</title>
+<style>
+:root{--blue:#173b70;--sky:#eaf2ff;--ink:#17243a;--muted:#65738a;--white:#fff;--green:#16845b}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fc;color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(135deg,#173b70,#2868b2);color:white;padding:24px 18px 30px;border-radius:0 0 25px 25px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:800;font-size:25px;letter-spacing:.2px}
+select,button{font:inherit;border:0;border-radius:12px;padding:11px 13px}header select{background:#ffffff;color:#173b70}
+h1{font-size:24px;margin:23px 0 5px}header p{margin:0;color:#dce9ff}
+main{max-width:720px;margin:auto;padding:17px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0}
+.tile,.panel{background:white;border-radius:18px;padding:17px;box-shadow:0 3px 14px #18365b0d}
+.tile{border:1px solid #e5ebf5;text-align:left;cursor:pointer;color:var(--ink);min-height:110px}
+.tile .emoji{font-size:27px}.tile strong{display:block;margin:8px 0 3px}.tile small{color:var(--muted)}
+.panel{margin-top:14px}.panel h2{margin:0 0 12px;font-size:20px}
+.word{font-size:26px;font-weight:800;color:var(--blue)}.translation{margin-top:8px;line-height:1.7}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.primary{background:var(--blue);color:white;cursor:pointer}.soft{background:var(--sky);color:var(--blue);cursor:pointer}
+.question{font-weight:700;margin:10px 0}.answer{display:block;width:100%;text-align:left;background:#f3f6fb;color:var(--ink);margin:8px 0;cursor:pointer}
+.feedback{min-height:25px;font-weight:700;margin-top:8px}.muted{color:var(--muted);font-size:14px}
+footer{text-align:center;color:var(--muted);padding:25px 12px;font-size:13px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="brand">🌍 Easy English</div>
+ <select id="lang" aria-label="Language">
+  <option value="tg">Тоҷикӣ</option><option value="ru">Русский</option><option value="en">English</option>
+ </select></div>
+ <h1 id="welcome">Англисиро осон омӯз!</h1>
+ <p id="subtitle">Калимаҳо, грамматика ва тестҳо — дар як ҷо.</p>
+</header>
+<main>
+ <div class="grid">
+  <button class="tile" onclick="showWords()"><span class="emoji">📚</span><strong id="vocabTitle">Калимаҳо</strong><small id="vocabDesc">Калимаҳои навро омӯз</small></button>
+  <button class="tile" onclick="showGrammar()"><span class="emoji">📖</span><strong id="grammarTitle">Грамматика</strong><small id="grammarDesc">Қоидаҳои асосӣ</small></button>
+  <button class="tile" onclick="showQuiz()"><span class="emoji">📝</span><strong id="quizTitle">Тест</strong><small id="quizDesc">Донишатро бисанҷ</small></button>
+  <button class="tile" onclick="showPhrase()"><span class="emoji">💬</span><strong id="phraseTitle">Ибораҳо</strong><small id="phraseDesc">Ибораҳои ҳаррӯза</small></button>
+  <button class="tile" onclick="showProgress()"><span class="emoji">📈</span><strong id="progressTitle">Пешрафт</strong><small id="progressDesc">Натиҷаи омӯзиш</small></button>
+  <button class="tile" onclick="showAbout()"><span class="emoji">🎯</span><strong id="aboutTitle">Дар бораи мо</strong><small id="aboutDesc">Ҳадафи омӯзиш</small></button>
+ </div>
+ <section id="content" class="panel" aria-live="polite">
+  <h2 id="startTitle">Аз ин ҷо оғоз кун</h2>
+  <p id="startText">Яке аз бахшҳоро интихоб кун. Забони шарҳро аз боло иваз карда метавонӣ.</p>
+ </section>
+</main>
+<footer>Easy English · Версияи аввал барои омӯзиш</footer>
+<script>
+const data={
+ tg:{
+ welcome:"Англисиро осон омӯз!",subtitle:"Калимаҳо, грамматика ва тестҳо — дар як ҷо.",
+ vocabTitle:"Калимаҳо",vocabDesc:"Калимаҳои навро омӯз",grammarTitle:"Грамматика",grammarDesc:"Қоидаҳои асосӣ",quizTitle:"Тест",quizDesc:"Донишатро бисанҷ",phraseTitle:"Ибораҳо",phraseDesc:"Ибораҳои ҳаррӯза",aboutTitle:"Дар бораи мо",aboutDesc:"Ҳадафи омӯзиш",progressTitle:"Пешрафт",progressDesc:"Натиҷаи омӯзиш",
+ startTitle:"Аз ин ҷо оғоз кун",startText:"Яке аз бахшҳоро интихоб кун. Забони шарҳро аз боло иваз карда метавонӣ.",
+ vocab:"Калимаҳо",grammar:"Грамматика",quiz:"Тест",phrases:"Ибораҳои ҳаррӯза",about:"Easy English барои омӯзиши забони англисӣ сохта шудааст. Ҳар рӯз каме машқ кун!",
+ next:"Калимаи нав",listen:"🔊 Гӯш кардан",listenNote:"Барои шунидани талаффуз тугмаи «Гӯш кардан»-ро зер кун.",meaning:"Тарҷума",example:"Мисол",correct:"Офарин! Ҷавоб дуруст аст.",wrong:"Ин ҷавоб дуруст нест. Бори дигар кӯшиш кун.",question:"«Apple» чӣ маъно дорад?",options:["Себ","Китоб","Об"],grammarText:"Present Simple барои одатҳо ва амалҳои такрорӣ истифода мешавад. Мисол: I study English. — Ман англисӣ меомӯзам.",phraseText:"Hello! — Салом!\nHow are you? — Шумо чӣ хелед?\nThank you. — Ташаккур.",progressText:"Ҷавобҳои дуруст: ",attemptText:"Ҳамаи кӯшишҳо: ",resetText:"Аз нав оғоз кардан"
+ },
+ ru:{
+ welcome:"Изучай английский легко!",subtitle:"Слова, грамматика и тесты — в одном месте.",
+ vocabTitle:"Слова",vocabDesc:"Изучай новые слова",grammarTitle:"Грамматика",grammarDesc:"Основные правила",quizTitle:"Тест",quizDesc:"Проверь свои знания",phraseTitle:"Фразы",phraseDesc:"Фразы на каждый день",aboutTitle:"О приложении",aboutDesc:"Цель обучения",progressTitle:"Прогресс",progressDesc:"Результаты обучения",
+ startTitle:"Начни отсюда",startText:"Выбери один из разделов. Язык объяснений можно изменить сверху.",
+ vocab:"Слова",grammar:"Грамматика",quiz:"Тест",phrases:"Фразы на каждый день",about:"Easy English создан для изучения английского языка. Занимайся понемногу каждый день!",
+ next:"Следующее слово",listen:"🔊 Слушать",listenNote:"Нажми «Слушать», чтобы услышать произношение.",meaning:"Перевод",example:"Пример",correct:"Отлично! Ответ правильный.",wrong:"Ответ неверный. Попробуй ещё раз.",question:"Что означает «Apple»?",options:["Яблоко","Книга","Вода"],grammarText:"Present Simple используется для привычек и повторяющихся действий. Пример: I study English. — Я изучаю английский.",phraseText:"Hello! — Привет!\nHow are you? — Как дела?\nThank you. — Спасибо.",progressText:"Правильные ответы: ",attemptText:"Всего попыток: ",resetText:"Сбросить результат"
+ },
+ en:{
+ welcome:"Learn English the easy way!",subtitle:"Vocabulary, grammar and quizzes — all in one place.",
+ vocabTitle:"Vocabulary",vocabDesc:"Learn new words",grammarTitle:"Grammar",grammarDesc:"Basic rules",quizTitle:"Quiz",quizDesc:"Test your knowledge",phraseTitle:"Phrases",phraseDesc:"Everyday expressions",aboutTitle:"About",aboutDesc:"Learning goal",progressTitle:"Progress",progressDesc:"Your learning results",
+ startTitle:"Start here",startText:"Choose a section. You can change the explanation language above.",
+ vocab:"Vocabulary",grammar:"Grammar",quiz:"Quiz",phrases:"Everyday phrases",about:"Easy English is made to help you learn English. Practise a little every day!",
+ next:"Next word",listen:"🔊 Listen",listenNote:"Tap “Listen” to hear the pronunciation.",meaning:"Meaning",example:"Example",correct:"Great! That is correct.",wrong:"Not quite. Try again.",question:"What does “Apple” mean?",options:["Apple","Book","Water"],grammarText:"Use the Present Simple for habits and repeated actions. Example: I study English.",phraseText:"Hello! — A greeting.\nHow are you? — Asking about someone.\nThank you. — Showing gratitude.",progressText:"Correct answers: ",attemptText:"Total attempts: ",resetText:"Reset progress"
+ }};
+const words=[
+ {en:"Apple",tg:"Себ",ru:"Яблоко",ex:"I eat an apple."},
+ {en:"Book",tg:"Китоб",ru:"Книга",ex:"This is my book."},
+ {en:"Water",tg:"Об",ru:"Вода",ex:"I drink water."},
+ {en:"Teacher",tg:"Омӯзгор",ru:"Учитель",ex:"She is a teacher."},
+ {en:"Friend",tg:"Дӯст",ru:"Друг",ex:"He is my friend."}
+];
+let wi=0;
+let correctCount=Number(localStorage.getItem('ee_correct')||0);
+let attemptCount=Number(localStorage.getItem('ee_attempts')||0);
+const lang=document.getElementById('lang');let current='tg';
+function t(k){return data[current][k]||k}
+function setContent(title,body){document.getElementById('content').innerHTML=`<h2>${title}</h2>${body}`}
+function update(){current=lang.value;Object.keys(data[current]).forEach(k=>{let el=document.getElementById(k);if(el)el.textContent=data[current][k]});}
+lang.addEventListener('change',update);
+function speakWord(word){
+ if(!('speechSynthesis' in window)){alert('Ин браузер талаффузи овозиро дастгирӣ намекунад.');return;}
+ window.speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(word);
+ utterance.lang='en-US';
+ utterance.rate=0.85;
+ window.speechSynthesis.speak(utterance);
+}
+function showWords(){const w=words[wi%words.length];setContent(t('vocab'),`<div class="word">${w.en}</div><div class="translation"><b>${t('meaning')}:</b><br>🇹🇯 ${w.tg}<br>🇷🇺 ${w.ru}<br><br><b>${t('example')}:</b> ${w.ex}</div><div class="actions"><button class="soft" onclick="speakWord('${w.en}')">${t('listen')}</button><button class="primary" onclick="wi++;showWords()">${t('next')}</button></div><p class="muted">${t('listenNote')}</p>`)}
+function showGrammar(){setContent(t('grammar'),`<p>${t('grammarText')}</p><div class="muted">I / You / We / They + verb</div>`)}
+function showQuiz(){setContent(t('quiz'),`<p class="question">${t('question')}</p>${t('options').map((x,i)=>`<button class="answer" onclick="check(${i})">${x}</button>`).join('')}<div id="feedback" class="feedback"></div>`)}
+function check(i){attemptCount++;if(i===0)correctCount++;localStorage.setItem('ee_correct',correctCount);localStorage.setItem('ee_attempts',attemptCount);document.getElementById('feedback').textContent=i===0?t('correct'):t('wrong');document.getElementById('feedback').style.color=i===0?'#16845b':'#b54747'}
+function showProgress(){setContent(t('progressTitle'),`<p>${t('progressText')}<b>${correctCount}</b></p><p>${t('attemptText')}<b>${attemptCount}</b></p><div class="actions"><button class="soft" onclick="resetProgress()">${t('resetText')}</button></div><p class="muted">Натиҷаҳо дар ҳамин браузер нигоҳ дошта мешаванд.</p>`)}
+function resetProgress(){correctCount=0;attemptCount=0;localStorage.setItem('ee_correct',0);localStorage.setItem('ee_attempts',0);showProgress()}
+function showPhrase(){setContent(t('phrases'),`<p style="white-space:pre-line;line-height:1.9">${t('phraseText')}</p>`)}
+function showAbout(){setContent(t('aboutTitle'),`<p>${t('about')}</p>`)}
+update();
+</script>
+</body>
+</html>
