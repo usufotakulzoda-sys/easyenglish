@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="tg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123b68">
+<title>Easy English — Extra Learning Materials</title>
+<style>
+:root{--ink:#142b3b;--muted:#5e7180;--brand:#1769aa;--pale:#edf6ff;--line:#dce7ef;--good:#16794a;--bad:#b42318}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:var(--ink);background:#f4f8fb;line-height:1.5}
+header{background:linear-gradient(135deg,#123b68,#1976b9);color:white;padding:25px 16px}
+header .wrap,main{max-width:900px;margin:auto}h1{margin:0;font-size:26px}header p{margin:6px 0 0;opacity:.9}
+nav{display:flex;gap:8px;overflow:auto;padding:12px 0;position:sticky;top:0;background:#f4f8fb;z-index:2}
+nav a{white-space:nowrap;text-decoration:none;background:white;border:1px solid var(--line);padding:9px 13px;border-radius:20px;color:var(--ink);font-weight:700}
+main{padding:0 14px 40px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;margin:14px 0;box-shadow:0 3px 12px #153b5b0a}
+h2{font-size:21px;margin:0 0 8px}h3{margin:8px 0}.muted{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
+.word{border:1px solid var(--line);border-radius:12px;padding:11px;background:#fbfdff}
+.word b{display:block;font-size:18px}.word span{color:var(--muted)}
+button{border:0;background:var(--brand);color:white;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer}
+button.secondary{background:#e9f2fa;color:#17476c}.word button{padding:6px 9px;margin-top:7px}
+table{border-collapse:collapse;width:100%}td,th{padding:9px;border-bottom:1px solid var(--line);text-align:left}
+.quizq{padding:13px 0;border-bottom:1px solid var(--line)}.quizq p{font-weight:700;margin:0 0 8px}
+.options{display:flex;flex-wrap:wrap;gap:7px}.options button{background:#eaf2f8;color:#183b55}.options button.selected{background:#1769aa;color:white}
+.feedback{font-size:14px;margin-top:6px;min-height:20px}.good{color:var(--good)}.bad{color:var(--bad)}
+.pill{display:inline-block;border-radius:20px;background:#e9f4ff;color:#17517d;padding:3px 9px;font-size:12px;font-weight:700}
+footer{text-align:center;color:var(--muted);padding:22px;font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Easy English</h1><p>Дарсҳои иловагӣ • Vocabulary • Quiz</p></div></header>
+<main>
+<nav>
+<a href="#numbers">Numbers</a><a href="#fruits">Fruits</a><a href="#school">School Things Quiz</a>
+</nav>
+
+<section id="numbers" class="card">
+<span class="pill">Дарси 1</span>
+<h2>Numbers — Рақамҳо</h2>
+<h3>Cardinal Numbers — Шумораҳои миқдорӣ</h3>
+<p class="muted">Барои ҳисоб кардан ва нишон додани миқдор истифода мешаванд.</p>
+<div class="grid" id="cardinals"></div>
+<h3>Ordinal Numbers — Шумораҳои тартибӣ</h3>
+<p class="muted">Барои нишон додани ҷой ё тартиб истифода мешаванд.</p>
+<div class="grid" id="ordinals"></div>
+<h3>Roman Numerals — Рақамҳои румӣ</h3>
+<table><thead><tr><th>Рамз</th><th>Қимат</th></tr></thead><tbody>
+<tr><td><b>I</b></td><td>1</td></tr><tr><td><b>V</b></td><td>5</td></tr><tr><td><b>X</b></td><td>10</td></tr><tr><td><b>L</b></td><td>50</td></tr><tr><td><b>C</b></td><td>100</td></tr><tr><td><b>D</b></td><td>500</td></tr><tr><td><b>M</b></td><td>1000</td></tr>
+</tbody></table>
+</section>
+
+<section id="fruits" class="card">
+<span class="pill">Дарси 2</span>
+<h2>Fruits — Меваҳо</h2>
+<p class="muted">Калимаҳоро хонед ва тугмаи овозро пахш кунед, то талаффузро бишнавед.</p>
+<div class="grid" id="fruitList"></div>
+</section>
+
+<section id="school" class="card">
+<span class="pill">Дарси 3</span>
+<h2>School Things — Ашёи мактабӣ</h2>
+<p>Викторинаи 14-савола. Саволҳоро интихоб кунед ва дар охир натиҷаро бинед.</p>
+<div id="quiz"></div>
+<button id="checkQuiz">Санҷидани ҷавобҳо</button>
+<button class="secondary" id="resetQuiz">Аз нав оғоз кардан</button>
+<p id="result" aria-live="polite"></p>
+<p class="muted">Эзоҳ: саволҳои ин викторина машқҳои нав мебошанд, ки аз мавзӯи ашёи мактабии видеои фиристодаатон илҳом гирифта шудаанд; онҳо нусхаи пурраи саволҳои видео нестанд.</p>
+</section>
+</main>
+<footer>Easy English • Омӯзиши забони англисӣ</footer>
+<script>
+const speak=(word)=>{if(!('speechSynthesis'in window)){alert('Овози браузер дастгирӣ намешавад.');return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(word);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u);};
+const cardinals=[['1','one'],['2','two'],['3','three'],['4','four'],['5','five'],['6','six'],['7','seven'],['8','eight']];
+const ordinals=[['1st','first'],['2nd','second'],['3rd','third'],['4th','fourth'],['5th','fifth'],['6th','sixth'],['7th','seventh'],['8th','eighth'],['9th','ninth']];
+function renderNumberList(id,arr){document.getElementById(id).innerHTML=arr.map(([n,w])=>`<div class="word"><b>${n} — ${w}</b><button class="secondary" onclick="speak('${w}')">🔊 Гӯш кардан</button></div>`).join('');}
+renderNumberList('cardinals',cardinals);renderNumberList('ordinals',ordinals);
+const fruits=[
+['Pomegranate','Анор'],['Banana','Банан'],['Apple','Себ'],['Grapes','Ангур'],['Watermelon','Тарбуз'],
+['Apricot','Зардолу'],['Strawberry','Тути заминӣ'],['Melon','Харбуза'],['Peach','Шафтолу'],['Lemon','Лимӯ'],
+['Cherry','Гелос'],['Pear','Нок'],['Orange','Афлесун'],['Fig','Анҷир'],['Pineapple','Ананас'],
+['Plum','Олу'],['Kiwi','Киви'],['Mango','Манго'],['Coconut','Норҷил']
+];
+document.getElementById('fruitList').innerHTML=fruits.map(([en,tg])=>`<div class="word"><b>${en}</b><span>${tg}</span><br><button class="secondary" onclick="speak('${en}')">🔊 Талаффуз</button></div>`).join('');
+const questions=[
+{q:'Кадом калима маънои «ручка»-ро дорад?',a:['Pencil','Pen','Book'],c:1},
+{q:'«Қалам» ба англисӣ чӣ мешавад?',a:['Pencil','Ruler','Bag'],c:0},
+{q:'«Китоб» кадом аст?',a:['Notebook','Book','Desk'],c:1},
+{q:'«Дафтар» ба англисӣ чӣ мешавад?',a:['Notebook','Eraser','Clock'],c:0},
+{q:'Кадом калима маънои «хаткӯркунак»-ро дорад?',a:['Ruler','Eraser','Pen'],c:1},
+{q:'«Ҷузвдон» ба англисӣ чӣ мешавад?',a:['Schoolbag','Scissors','Book'],c:0},
+{q:'Кадом калима маънои «қайчӣ»-ро дорад?',a:['Glue','Scissors','Pencil'],c:1},
+{q:'«Хаткашак» ба англисӣ чӣ мешавад?',a:['Ruler','Calculator','Notebook'],c:0},
+{q:'Кадом калима маънои «соат»-ро дорад?',a:['Globe','Clock','Desk'],c:1},
+{q:'«Ҳисобкунак» ба англисӣ чӣ мешавад?',a:['Calculator','Eraser','Bag'],c:0},
+{q:'Кадом калима маънои «курсии мактабӣ»-ро дорад?',a:['Chair','Pen','Book'],c:0},
+{q:'«Мизи мактабӣ» ба англисӣ чӣ мешавад?',a:['Desk','Pencil','Scissors'],c:0},
+{q:'Кадом калима маънои «кураи замин»-ро дорад?',a:['Globe','Ruler','Notebook'],c:0},
+{q:'Кадом ашё барои навиштан истифода мешавад?',a:['Pen','Clock','Bag'],c:0}
+];
+const quiz=document.getElementById('quiz');
+function renderQuiz(){quiz.innerHTML=questions.map((q,i)=>`<div class="quizq"><p>${i+1}. ${q.q}</p><div class="options">${q.a.map((a,j)=>`<button type="button" data-q="${i}" data-a="${j}" onclick="choose(this)">${String.fromCharCode(65+j)}. ${a}</button>`).join('')}</div><div class="feedback" id="fb${i}"></div></div>`).join('');document.getElementById('result').textContent='';}
+function choose(btn){btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');}
+document.getElementById('checkQuiz').onclick=()=>{let score=0;questions.forEach((q,i)=>{const selected=quiz.querySelector(`button.selected[data-q="${i}"]`);const fb=document.getElementById('fb'+i);if(selected&&Number(selected.dataset.a)===q.c){score++;fb.textContent='Дуруст!';fb.className='feedback good';}else{fb.textContent='Ҷавоби дуруст: '+q.a[q.c];fb.className='feedback bad';}});document.getElementById('result').innerHTML=`<b>Натиҷа: ${score} аз ${questions.length} хол.</b>`;try{const old=Number(localStorage.getItem('easyEnglishSchoolQuizBest')||0);if(score>old)localStorage.setItem('easyEnglishSchoolQuizBest',score);}catch(e){}};
+document.getElementById('resetQuiz').onclick=renderQuiz;renderQuiz();
+</script>
+</body>
+</html>
