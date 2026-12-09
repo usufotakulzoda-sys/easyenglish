@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="tg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173b70">
+<title>Easy English</title>
+<style>
+:root{--blue:#173b70;--sky:#eaf2ff;--ink:#17243a;--muted:#65738a;--white:#fff;--green:#16845b}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fc;color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(135deg,#173b70,#2868b2);color:white;padding:24px 18px 30px;border-radius:0 0 25px 25px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:800;font-size:25px;letter-spacing:.2px}
+select,button{font:inherit;border:0;border-radius:12px;padding:11px 13px}header select{background:#ffffff;color:#173b70}
+h1{font-size:24px;margin:23px 0 5px}header p{margin:0;color:#dce9ff}
+main{max-width:720px;margin:auto;padding:17px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0}
+.tile,.panel{background:white;border-radius:18px;padding:17px;box-shadow:0 3px 14px #18365b0d}
+.tile{border:1px solid #e5ebf5;text-align:left;cursor:pointer;color:var(--ink);min-height:110px}
+.tile .emoji{font-size:27px}.tile strong{display:block;margin:8px 0 3px}.tile small{color:var(--muted)}
+.panel{margin-top:14px}.panel h2{margin:0 0 12px;font-size:20px}
+.word{font-size:26px;font-weight:800;color:var(--blue)}.translation{margin-top:8px;line-height:1.7}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.primary{background:var(--blue);color:white;cursor:pointer}.soft{background:var(--sky);color:var(--blue);cursor:pointer}
+.question{font-weight:700;margin:10px 0}.answer{display:block;width:100%;text-align:left;background:#f3f6fb;color:var(--ink);margin:8px 0;cursor:pointer}
+.feedback{min-height:25px;font-weight:700;margin-top:8px}.muted{color:var(--muted);font-size:14px}
+footer{text-align:center;color:var(--muted);padding:25px 12px;font-size:13px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="brand">🌍 Easy English</div>
+ <select id="lang" aria-label="Language">
+  <option value="tg">Тоҷикӣ</option><option value="ru">Русский</option><option value="en">English</option>
+ </select></div>
+ <h1 id="welcome">Англисиро осон омӯз!</h1>
+ <p id="subtitle">Калимаҳо, грамматика ва тестҳо — дар як ҷо.</p>
+</header>
+<main>
+ <div class="grid">
+  <button class="tile" onclick="showWords()"><span class="emoji">📚</span><strong id="vocabTitle">Калимаҳо</strong><small id="vocabDesc">Калимаҳои навро омӯз</small></button>
+  <button class="tile" onclick="showGrammar()"><span class="emoji">📖</span><strong id="grammarTitle">Грамматика</strong><small id="grammarDesc">Қоидаҳои асосӣ</small></button>
+  <button class="tile" onclick="showQuiz()"><span class="emoji">📝</span><strong id="quizTitle">Тест</strong><small id="quizDesc">Донишатро бисанҷ</small></button>
+  <button class="tile" onclick="showProgress()"><span class="emoji">📈</span><strong id="progressTitle">Пешрафт</strong><small id="progressDesc">Натиҷаҳои худро бин</small></button>
+  <button class="tile" onclick="showPhrase()"><span class="emoji">💬</span><strong id="phraseTitle">Ибораҳо</strong><small id="phraseDesc">Ибораҳои ҳаррӯза</small></button>
+  <button class="tile" onclick="showAbout()"><span class="emoji">🎯</span><strong id="aboutTitle">Дар бораи мо</strong><small id="aboutDesc">Ҳадафи омӯзиш</small></button>
+ </div>
+ <section id="content" class="panel" aria-live="polite">
+  <h2 id="startTitle">Аз ин ҷо оғоз кун</h2>
+  <p id="startText">Яке аз бахшҳоро интихоб кун. Забони шарҳро аз боло иваз карда метавонӣ.</p>
+ </section>
+</main>
+<footer>Easy English · Версияи 8 · Омӯзиши англисӣ</footer>
+<script>
+// Safe storage helpers: the app still works if browser storage is unavailable.
+function readSavedArray(key){
+  try {
+    const value = localStorage.getItem(key);
+    const parsed = value ? JSON.parse(value) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (error) {
+    console.warn("Easy English: saved data could not be read.", error);
+    return [];
+  }
+}
+function saveValue(key, value){
+  try { localStorage.setItem(key, JSON.stringify(value)); }
+  catch (error) { console.warn("Easy English: progress could not be saved.", error); }
+}
+
+const data={
+ tg:{
+ welcome:"Англисиро осон омӯз!",subtitle:"Калимаҳо, грамматика ва тестҳо — дар як ҷо.",
+ vocabTitle:"Калимаҳо",vocabDesc:"Калимаҳои навро омӯз",grammarTitle:"Грамматика",grammarDesc:"Қоидаҳои асосӣ",quizTitle:"Тест",quizDesc:"Донишатро бисанҷ",phraseTitle:"Ибораҳо",phraseDesc:"Ибораҳои ҳаррӯза",aboutTitle:"Дар бораи мо",aboutDesc:"Ҳадафи омӯзиш",progressTitle:"Пешрафт",progressDesc:"Натиҷаҳои худро бин",
+ startTitle:"Аз ин ҷо оғоз кун",startText:"Яке аз бахшҳоро интихоб кун. Забони шарҳро аз боло иваз карда метавонӣ.",
+ vocab:"Калимаҳо",grammar:"Грамматика",quiz:"Тест",phrases:"Ибораҳои ҳаррӯза",about:"Easy English барои омӯзиши забони англисӣ сохта шудааст. Ҳар рӯз каме машқ кун!",
+ next:"Калимаи нав",meaning:"Тарҷума",example:"Мисол",listen:"Гӯш кардани талаффуз",learned:"Омӯхтам",already:"Ин калима аллакай қайд шудааст",progress:"Калимаҳои омӯхташуда",correct:"Офарин! Ҷавоб дуруст аст.",wrong:"Ин ҷавоб дуруст нест. Бори дигар кӯшиш кун.",question:"«Apple» чӣ маъно дорад?",options:["Себ","Китоб","Об"],grammarText:"Present Simple барои одатҳо ва амалҳои такрорӣ истифода мешавад. Мисол: I study English. — Ман англисӣ меомӯзам.",phraseText:"Hello! — Салом!\nHow are you? — Шумо чӣ хелед?\nThank you. — Ташаккур."
+ },
+ ru:{
+ welcome:"Изучай английский легко!",subtitle:"Слова, грамматика и тесты — в одном месте.",
+ vocabTitle:"Слова",vocabDesc:"Изучай новые слова",grammarTitle:"Грамматика",grammarDesc:"Основные правила",quizTitle:"Тест",quizDesc:"Проверь свои знания",phraseTitle:"Фразы",phraseDesc:"Фразы на каждый день",aboutTitle:"О приложении",aboutDesc:"Цель обучения",progressTitle:"Прогресс",progressDesc:"Посмотри свои результаты",
+ startTitle:"Начни отсюда",startText:"Выбери один из разделов. Язык объяснений можно изменить сверху.",
+ vocab:"Слова",grammar:"Грамматика",quiz:"Тест",phrases:"Фразы на каждый день",about:"Easy English создан для изучения английского языка. Занимайся понемногу каждый день!",
+ next:"Следующее слово",meaning:"Перевод",example:"Пример",listen:"Прослушать произношение",learned:"Выучил(а)",already:"Это слово уже отмечено",progress:"Выученные слова",correct:"Отлично! Ответ правильный.",wrong:"Ответ неверный. Попробуй ещё раз.",question:"Что означает «Apple»?",options:["Яблоко","Книга","Вода"],grammarText:"Present Simple используется для привычек и повторяющихся действий. Пример: I study English. — Я изучаю английский.",phraseText:"Hello! — Привет!\nHow are you? — Как дела?\nThank you. — Спасибо."
+ },
+ en:{
+ welcome:"Learn English the easy way!",subtitle:"Vocabulary, grammar and quizzes — all in one place.",
+ vocabTitle:"Vocabulary",vocabDesc:"Learn new words",grammarTitle:"Grammar",grammarDesc:"Basic rules",quizTitle:"Quiz",quizDesc:"Test your knowledge",phraseTitle:"Phrases",phraseDesc:"Everyday expressions",aboutTitle:"About",aboutDesc:"Learning goal",progressTitle:"Progress",progressDesc:"View your results",
+ startTitle:"Start here",startText:"Choose a section. You can change the explanation language above.",
+ vocab:"Vocabulary",grammar:"Grammar",quiz:"Quiz",phrases:"Everyday phrases",about:"Easy English is made to help you learn English. Practise a little every day!",
+ next:"Next word",meaning:"Meaning",example:"Example",listen:"Listen to pronunciation",learned:"I learned it",already:"This word is already marked",progress:"Words learned",correct:"Great! That is correct.",wrong:"Not quite. Try again.",question:"What does “Apple” mean?",options:["Apple","Book","Water"],grammarText:"Use the Present Simple for habits and repeated actions. Example: I study English.",phraseText:"Hello! — A greeting.\nHow are you? — Asking about someone.\nThank you. — Showing gratitude."
+ }};
+const words=[
+ {en:"Apple",tg:"Себ",ru:"Яблоко",ex:"I eat an apple."},
+ {en:"Book",tg:"Китоб",ru:"Книга",ex:"This is my book."},
+ {en:"Water",tg:"Об",ru:"Вода",ex:"I drink water."},
+ {en:"Teacher",tg:"Омӯзгор",ru:"Учитель",ex:"She is a teacher."},
+ {en:"Friend",tg:"Дӯст",ru:"Друг",ex:"He is my friend."},
+ {en:"School",tg:"Мактаб",ru:"Школа",ex:"I go to school."},
+ {en:"Family",tg:"Оила",ru:"Семья",ex:"I love my family."},
+ {en:"Happy",tg:"Хушбахт",ru:"Счастливый",ex:"I am happy today."},
+ {en:"Beautiful",tg:"Зебо",ru:"Красивый",ex:"It is a beautiful day."},
+ {en:"Learn",tg:"Омӯхтан",ru:"Учить",ex:"I learn English."},
+ {en:"Always",tg:"Ҳамеша",ru:"Всегда",ex:"I always read in the evening."},
+ {en:"Usually",tg:"Одатан",ru:"Обычно",ex:"She usually walks to school."},
+ {en:"Sometimes",tg:"Баъзан",ru:"Иногда",ex:"We sometimes play football."},
+ {en:"Never",tg:"Ҳеҷ гоҳ",ru:"Никогда",ex:"He never drinks coffee."},
+ {en:"Morning",tg:"Субҳ",ru:"Утро",ex:"I study English in the morning."},
+ {en:"Evening",tg:"Шом",ru:"Вечер",ex:"I read a book in the evening."},
+ {en:"Breakfast",tg:"Наҳорӣ",ru:"Завтрак",ex:"I have breakfast at home."},
+ {en:"Homework",tg:"Вазифаи хонагӣ",ru:"Домашнее задание",ex:"I do my homework after school."},
+ {en:"Question",tg:"Савол",ru:"Вопрос",ex:"Please ask a question."},
+ {en:"Answer",tg:"Ҷавоб",ru:"Ответ",ex:"I know the answer."}
+];
+let learnedWords=readSavedArray("eeLearnedWords");
+let learnedCount=learnedWords.length;
+let wi=0;const lang=document.getElementById('lang');let current='tg';
+function t(k){return data[current][k]||k}
+function setContent(title,body){document.getElementById('content').innerHTML=`<h2>${title}</h2>${body}`}
+function update(){current=lang.value;Object.keys(data[current]).forEach(k=>{let el=document.getElementById(k);if(el)el.textContent=data[current][k]});}
+lang.addEventListener('change',update);
+
+function speakEnglish(text){
+ if(!("speechSynthesis" in window)){alert("Speech playback is not supported in this browser.");return;}
+ window.speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(text);
+ utterance.lang="en-US";
+ utterance.rate=0.85;
+ window.speechSynthesis.speak(utterance);
+}
+function showWords(){
+ const w=words[wi%words.length];
+ setContent(t('vocab'),`<div class="word">${w.en}</div>
+ <div class="translation"><b>${t('meaning')}:</b><br>🇹🇯 ${w.tg}<br>🇷🇺 ${w.ru}<br><br><b>${t('example')}:</b> ${w.ex}</div>
+ <div class="actions">
+ <button class="soft" onclick="speakEnglish('${w.en}')">🔊 ${t('listen')}</button>
+ <button class="soft" onclick="speakEnglish('${w.ex}')">▶ ${t('example')}</button>
+ <button class="soft" id="learnBtn" onclick="markLearned()" ${learnedWords.includes(w.en)?"disabled":""}>✓ ${learnedWords.includes(w.en)?t('already'):t('learned')}</button>
+ <button class="primary" onclick="wi++;showWords()">${t('next')}</button>
+ <p class="muted">${t('progress')}: <strong id="learnedCount">${learnedCount}</strong></p>
+ </div>`);
+}
+function markLearned(){const word=words[wi%words.length].en;if(learnedWords.includes(word))return;learnedWords.push(word);saveValue("eeLearnedWords",learnedWords);learnedCount=learnedWords.length;const el=document.getElementById("learnedCount");if(el)el.textContent=learnedCount;const btn=document.getElementById("learnBtn");if(btn){btn.disabled=true;btn.textContent="✓ "+t("already");}}
+function showGrammar(){setContent(t('grammar'),`<p>${t('grammarText')}</p><div class="muted">I / You / We / They + verb</div>`)}
+const quizBank=[
+ {q:{tg:"She ___ to school every day.",ru:"She ___ to school every day. Выбери правильную форму.",en:"She ___ to school every day."},o:{tg:["go","goes","going"],ru:["go","goes","going"],en:["go","goes","going"]},a:1,why:{tg:"Бо he/she/it дар Present Simple ба феъл -s илова мешавад: goes.",ru:"С he/she/it в Present Simple к глаголу добавляется -s: goes.",en:"With he/she/it in the Present Simple, the verb takes -s: goes."}},
+ {q:{tg:"Ҷумлаи дурустро интихоб кун: Ман англисӣ меомӯзам.",ru:"Выбери правильный перевод: Я изучаю английский.",en:"Choose the correct sentence: I study English."},o:{tg:["I studies English.","I studying English.","I study English."],ru:["I studies English.","I studying English.","I study English."],en:["I studies English.","I studying English.","I study English."]},a:2,why:{tg:"Бо I дар Present Simple шакли асосии феъл истифода мешавад: study.",ru:"С I в Present Simple используется основная форма глагола: study.",en:"With I, the base verb form is used in the Present Simple: study."}},
+ {q:{tg:"Шакли манфии 'I like tea' кадом аст?",ru:"Какая отрицательная форма у 'I like tea'?",en:"What is the negative form of 'I like tea'?"},o:{tg:["I not like tea.","I don't like tea.","I doesn't like tea."],ru:["I not like tea.","I don't like tea.","I doesn't like tea."],en:["I not like tea.","I don't like tea.","I doesn't like tea."]},a:1,why:{tg:"Барои I дар Present Simple шакли манфӣ бо don't сохта мешавад.",ru:"С I отрицание в Present Simple образуется с помощью don't.",en:"For I, the Present Simple negative uses don't."}},
+ {q:{tg:"Кадом калима феъл аст?",ru:"Какое слово является глаголом?",en:"Which word is a verb?"},o:{tg:["beautiful","quickly","write"],ru:["beautiful","quickly","write"],en:["beautiful","quickly","write"]},a:2,why:{tg:"Write маънои 'навиштан' дорад ва амалро ифода мекунад.",ru:"Write означает «писать» и обозначает действие.",en:"Write names an action, so it is a verb."}},
+ {q:{tg:"Ҷойи холиро пур кун: They ___ happy.",ru:"Заполни пропуск: They ___ happy.",en:"Complete the sentence: They ___ happy."},o:{tg:["am","is","are"],ru:["am","is","are"],en:["am","is","are"]},a:2,why:{tg:"Бо They шакли are истифода мешавад.",ru:"С местоимением They используется форма are.",en:"The pronoun They takes are."}}
+ ,
+ {q:{tg:"She ___ breakfast at 7.",ru:"She ___ breakfast at 7.",en:"She ___ breakfast at 7."},o:{tg:["have","has","having"],ru:["have","has","having"],en:["have","has","having"]},a:1,why:{tg:"Бо she дар Present Simple шакли has истифода мешавад.",ru:"С she в Present Simple используется has.",en:"With she, use has in the Present Simple."}},
+ {q:{tg:"Тарҷумаи 'usually' чист?",ru:"Как переводится 'usually'?",en:"What does 'usually' mean?"},o:{tg:["Ҳеҷ гоҳ","Одатан","Баъзан"],ru:["Никогда","Обычно","Иногда"],en:["Never","Usually","Sometimes"]},a:1,why:{tg:"Usually маънои «одатан»-ро дорад.",ru:"Usually означает «обычно».",en:"Usually means 'normally' or 'most of the time'."}},
+ {q:{tg:"They ___ English every day.",ru:"They ___ English every day.",en:"They ___ English every day."},o:{tg:["study","studies","studying"],ru:["study","studies","studying"],en:["study","studies","studying"]},a:0,why:{tg:"Бо they феъли асосӣ бе -s меояд: study.",ru:"С they используется основная форма без -s: study.",en:"With they, use the base verb without -s: study."}},
+ {q:{tg:"'Breakfast' ба тоҷикӣ чӣ мешавад?",ru:"Как переводится 'breakfast'?",en:"What does 'breakfast' mean?"},o:{tg:["Шом","Наҳорӣ","Вазифаи хонагӣ"],ru:["Вечер","Завтрак","Домашнее задание"],en:["Evening","Breakfast","Homework"]},a:1,why:{tg:"Breakfast маънои «наҳорӣ»-ро дорад.",ru:"Breakfast означает «завтрак».",en:"Breakfast means the morning meal."}},
+ {q:{tg:"I ___ my homework after school.",ru:"I ___ my homework after school.",en:"I ___ my homework after school."},o:{tg:["does","do","doing"],ru:["does","do","doing"],en:["does","do","doing"]},a:1,why:{tg:"Бо I дар Present Simple феъли do истифода мешавад.",ru:"С I в Present Simple используется do.",en:"With I, use do in the Present Simple."}}
+];
+let quizIndex=0,quizScore=0,quizAnswered=false;
+let quizHistory=readSavedArray("eeQuizHistory");
+function showQuiz(){quizIndex=0;quizScore=0;renderQuiz()}
+function renderQuiz(){quizAnswered=false;const q=quizBank[quizIndex];setContent(t('quiz'),`<p class="muted">${quizIndex+1} / ${quizBank.length} · ${current==='tg'?'Холҳо':current==='ru'?'Баллы':'Score'}: ${quizScore}</p><p class="question">${q.q[current]}</p>${q.o[current].map((x,i)=>`<button class="answer" id="qa${i}" onclick="answerQuiz(${i})">${x}</button>`).join('')}<div id="feedback" class="feedback"></div><div id="quizNext"></div>`)}
+function answerQuiz(i){if(quizAnswered)return;quizAnswered=true;const q=quizBank[quizIndex],ok=i===q.a;if(ok)quizScore++;document.querySelectorAll('.answer').forEach((b,n)=>{b.disabled=true;if(n===q.a)b.style.borderColor='#16845b'});const f=document.getElementById('feedback');f.textContent=(ok?t('correct')+' ':'')+q.why[current];f.style.color=ok?'#16845b':'#b54747';document.getElementById('quizNext').innerHTML=`<button class="primary" onclick="nextQuiz()">${quizIndex===quizBank.length-1?(current==='tg'?'Натиҷа':current==='ru'?'Результат':'Result'):(current==='tg'?'Саволи навбатӣ':current==='ru'?'Следующий вопрос':'Next question')}</button>`}
+function nextQuiz(){if(quizIndex<quizBank.length-1){quizIndex++;renderQuiz()}else{quizHistory.push({score:quizScore,total:quizBank.length,date:new Date().toLocaleDateString()});if(quizHistory.length>20)quizHistory=quizHistory.slice(-20);saveValue('eeQuizHistory',quizHistory);setContent(t('quiz'),`<h3>${current==='tg'?'Тест анҷом ёфт!':current==='ru'?'Тест завершён!':'Quiz completed!'}</h3><p class=\"question\">${quizScore} / ${quizBank.length}</p><p>${current==='tg'?'Офарин! Машқро идома деҳ.':current==='ru'?'Молодец! Продолжай практиковаться.':'Well done! Keep practising.'}</p><button class=\"primary\" onclick=\"showQuiz()\">${current==='tg'?'Аз нав оғоз кун':current==='ru'?'Начать снова':'Try again'}</button>`);}}
+function showProgress(){const learned=readSavedArray('eeLearnedWords');const best=quizHistory.length?Math.max(...quizHistory.map(x=>x.score)):0;const label=current==='tg'?['Калимаҳои омӯхташуда','Тестҳои анҷомшуда','Беҳтарин хол','Ҳоло натиҷаи тест нест']:current==='ru'?['Выученные слова','Пройденные тесты','Лучший результат','Пока нет результатов тестов']:['Words learned','Quizzes completed','Best score','No quiz results yet'];const history=quizHistory.slice().reverse().map(x=>`<li>${x.date}: ${x.score}/${x.total}</li>`).join('');setContent(t('progressTitle'),`<p>${label[0]}: <b>${learned.length}</b></p><p>${label[1]}: <b>${quizHistory.length}</b></p><p>${label[2]}: <b>${best}/${quizBank.length}</b></p><h3>${current==='tg'?'Таърихи тестҳо':current==='ru'?'История тестов':'Quiz history'}</h3>${history?`<ul>${history}</ul>`:`<p>${label[3]}</p>`}`)}
+const dailyPhrases=[
+ {en:'Could you help me, please?',tg:'Метавонед ба ман кӯмак кунед, лутфан?',ru:'Не могли бы вы мне помочь, пожалуйста?'},
+ {en:'I do not understand.',tg:'Ман намефаҳмам.',ru:'Я не понимаю.'},
+ {en:'Could you repeat that?',tg:'Метавонед инро такрор кунед?',ru:'Не могли бы вы повторить?'},
+ {en:'What does this word mean?',tg:'Ин калима чӣ маъно дорад?',ru:'Что означает это слово?'},
+ {en:'How do you spell it?',tg:'Инро чӣ тавр ҳарф ба ҳарф менависанд?',ru:'Как это пишется по буквам?'},
+ {en:'I am learning English.',tg:'Ман забони англисиро меомӯзам.',ru:'Я изучаю английский язык.'},
+ {en:'Please speak more slowly.',tg:'Лутфан, каме оҳистатар гап занед.',ru:'Пожалуйста, говорите немного медленнее.'},
+ {en:'Thank you for your help.',tg:'Барои кӯмакатон ташаккур.',ru:'Спасибо за вашу помощь.'}
+];
+let phraseIndex=0;
+function showPhrase(){const p=dailyPhrases[phraseIndex%dailyPhrases.length];const tr=current==='tg'?p.tg:current==='ru'?p.ru:p.en;setContent(t('phrases'),`<div class="word">${p.en}</div><p class="translation">${tr}</p><div class="actions"><button class="soft" onclick="speakEnglish(dailyPhrases[phraseIndex%dailyPhrases.length].en)">🔊 ${t('listen')}</button><button class="primary" onclick="phraseIndex=(phraseIndex+1)%dailyPhrases.length;showPhrase()">${current==='tg'?'Ибораи нав':current==='ru'?'Следующая фраза':'Next phrase'}</button></div><p class="muted">${phraseIndex+1} / ${dailyPhrases.length}</p>`)}
+function showAbout(){setContent(t('aboutTitle'),`<p>${t('about')}</p>`)}
+update();
+</script>
+</body>
+</html>
