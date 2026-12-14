@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="tg">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Easy English — Extra Lessons</title>
+<style>
+:root{--navy:#172554;--blue:#2563eb;--pale:#eff6ff;--ink:#172033;--muted:#64748b;--line:#dbe3ef}
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(135deg,#172554,#2563eb);color:white;padding:24px 16px 28px}
+.wrap{max-width:900px;margin:auto;padding:0 14px}h1{margin:0 0 4px;font-size:27px}header p{margin:0;color:#dbeafe}
+main{padding:18px 0 36px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 14px;background:#e2e8f0;color:#172033}
+button.active,.primary{background:var(--blue);color:white}.search{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;margin-bottom:14px;background:white}
+.info{background:white;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.word{background:white;border:1px solid var(--line);border-radius:14px;padding:14px}
+.word h3{margin:0 0 5px;color:var(--navy)}.word p{margin:3px 0}.small{font-size:13px;color:var(--muted)}
+.quiz{margin-top:20px;background:white;border:1px solid var(--line);border-radius:16px;padding:16px}
+#answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
+#feedback{font-weight:650;min-height:26px}.hidden{display:none}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+</style></head>
+<body>
+<header><div class="wrap"><h1>Easy English</h1><p>Чор дарси нав · English • Тоҷикӣ • Русский</p></div></header>
+<main class="wrap">
+<div class="tabs" id="tabs"></div>
+<input class="search" id="search" placeholder="Ҷустуҷӯи калима..." aria-label="Search words">
+<div class="info" id="lessonInfo"></div>
+<div class="grid" id="cards"></div>
+<section class="quiz">
+<h2>Тести кӯтоҳ</h2><p id="question">Барои оғоз тугмаи «Саволи нав»-ро пахш кунед.</p>
+<div id="answers"></div><div id="feedback" aria-live="polite"></div>
+<button class="primary" id="next">Саволи нав</button>
+</section>
+</main><footer>Easy English · Learning made simple</footer>
+<script>
+const lessons = [{"id": "tools", "title": "Tools", "tajik": "Асбобҳо", "russian": "Инструменты", "items": [["Hammer", "болға", "молоток", "HAM-er"], ["Screwdriver", "отвёртка / мурваттобак", "отвёртка", "SKROO-dry-ver"], ["Wrench", "калид", "гаечный ключ", "rench"], ["Pliers", "анбӯр", "плоскогубцы", "PLY-erz"], ["Saw", "арра", "пила", "saw"], ["Drill", "парма", "дрель", "dril"], ["Spade", "бел", "лопата", "speyd"]]}, {"id": "kitchen", "title": "Kitchen items", "tajik": "Ашёи ошхона", "russian": "Кухонные предметы", "items": [["Fork", "чангак", "вилка", "fork"], ["Spoon", "қошуқ", "ложка", "spoon"], ["Knife", "корд", "нож", "nayf"], ["Plate", "табақ", "тарелка", "pleyt"], ["Bowl", "коса", "миска", "boul"], ["Cup", "пиёла", "чашка", "kap"], ["Glass", "истакон", "стакан", "glas"], ["Mug", "пиёлаи калон", "кружка", "mag"], ["Frying pan", "тобаи тафдон", "сковорода", "FRY-ing pan"], ["Pot", "дег", "кастрюля", "pot"]]}, {"id": "actions", "title": "Everyday actions", "tajik": "Амалҳои ҳаррӯза", "russian": "Повседневные действия", "items": [["Tie", "бастан", "завязывать", "tay"], ["Unbutton", "тугмаро кушодан", "расстёгивать пуговицы", "un-BUT-en"], ["Zip", "бо замок бастан", "застёгивать молнию", "zip"], ["Fold", "қат кардан", "складывать", "fould"], ["Slice", "бурида пора кардан", "нарезать ломтиками", "slays"], ["Spread", "молидан / паҳн кардан", "намазывать / распределять", "spred"], ["Knead", "хамирро мушт кардан", "месить", "need"], ["Grate", "аз турбтарош гузарондан", "натирать на тёрке", "greyt"], ["Sift", "элак кардан", "просеивать", "sift"], ["Tear", "даррондан", "рвать", "tehr"], ["Wring", "тоб дода обро фишурдан", "выжимать", "ring"], ["Stack", "рӯйи ҳам гузоштан", "складывать стопкой", "stak"], ["Turn", "гардондан", "поворачивать", "tern"], ["Light", "даргирондан", "зажигать", "layt"], ["Cut", "буридан", "резать", "kat"], ["Write", "навиштан", "писать", "rayt"], ["Peel", "пӯст кандан", "чистить от кожуры", "peel"], ["Hang", "овехтан", "вешать", "hang"], ["Plug", "ба барқ пайвастан", "включать в розетку", "plag"], ["Sweep", "рӯфтан", "подметать", "sweep"]]}, {"id": "places", "title": "Places", "tajik": "Ҷойҳо", "russian": "Места", "items": [["Hospital", "беморхона", "больница", "HOS-pi-tl"], ["School", "мактаб", "школа", "skool"], ["Police station", "шуъбаи полис", "полицейский участок", "puh-LEES stay-shun"], ["Fire station", "истгоҳи оташнишонӣ", "пожарная часть", "FY-er stay-shun"], ["Bank", "бонк", "банк", "bangk"], ["Post office", "почта", "почта", "poust OF-is"], ["Courthouse", "бинои суд", "здание суда", "KORT-hows"], ["Hotel", "меҳмонхона", "гостиница", "hou-TEL"], ["Pharmacy", "дорухона", "аптека", "FAR-muh-see"], ["Gas station", "нуқтаи фурӯши сӯзишворӣ", "заправка", "gas STAY-shun"]]}];
+let current=0, currentQ=null, score=0, total=0;
+const tabs=document.getElementById('tabs'), cards=document.getElementById('cards'), info=document.getElementById('lessonInfo'), search=document.getElementById('search');
+function renderTabs(){tabs.innerHTML='';lessons.forEach((l,i)=>{let b=document.createElement('button');b.textContent=l.title;b.className=i===current?'active':'';b.onclick=()=>{current=i;render()};tabs.appendChild(b)})}
+function renderCards(){let q=search.value.trim().toLowerCase();cards.innerHTML='';lessons[current].items.filter(w=>w.join(' ').toLowerCase().includes(q)).forEach(w=>{let d=document.createElement('article');d.className='word';d.innerHTML=`<h3>${w[0]}</h3><p><b>Тоҷикӣ:</b> ${w[1]}</p><p><b>Русский:</b> ${w[2]}</p><p class="small"><b>Талаффуз:</b> ${w[3]}</p>`;cards.appendChild(d)})}
+function render(){renderTabs();let l=lessons[current];info.innerHTML=`<b>${l.tajik}</b> · ${l.russian}<p class="small">Калимаҳоро хонед, маъно ва талаффузро омӯзед. Талаффуз бо ҳарфҳои сода танҳо роҳнамо аст.</p>`;renderCards();newQuestion()}
+function newQuestion(){let pool=lessons[current].items;let correct=pool[Math.floor(Math.random()*pool.length)];let choices=[correct];while(choices.length<4&&pool.length>=4){let x=pool[Math.floor(Math.random()*pool.length)];if(!choices.includes(x))choices.push(x)}choices.sort(()=>Math.random()-.5);currentQ=correct;document.getElementById('question').textContent=`«${correct[1]}» ба англисӣ чӣ мешавад?`;let a=document.getElementById('answers');a.innerHTML='';choices.forEach(x=>{let b=document.createElement('button');b.textContent=x[0];b.onclick=()=>{if(a.dataset.done)return;a.dataset.done='1';total++;let ok=x===correct;if(ok)score++;document.getElementById('feedback').textContent=ok?'Офарин! Ҷавоби дуруст аст.':'Ҷавоби дуруст: '+correct[0]+'.';};a.appendChild(b)});document.getElementById('feedback').textContent=''}
+document.getElementById('next').onclick=newQuestion;search.addEventListener('input',renderCards);render();
+</script></body></html>
