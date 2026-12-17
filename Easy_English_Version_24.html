@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="tg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173b70">
+<title>Easy English</title>
+<style>
+:root{--blue:#173b70;--sky:#eaf2ff;--ink:#17243a;--muted:#65738a;--white:#fff;--green:#16845b}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fc;color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(135deg,#173b70,#2868b2);color:white;padding:24px 18px 30px;border-radius:0 0 25px 25px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:800;font-size:25px;letter-spacing:.2px}
+select,button{font:inherit;border:0;border-radius:12px;padding:11px 13px}header select{background:#ffffff;color:#173b70}
+h1{font-size:24px;margin:23px 0 5px}header p{margin:0;color:#dce9ff}
+main{max-width:720px;margin:auto;padding:17px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0}
+.tile,.panel{background:white;border-radius:18px;padding:17px;box-shadow:0 3px 14px #18365b0d}
+.tile{border:1px solid #e5ebf5;text-align:left;cursor:pointer;color:var(--ink);min-height:110px}
+.tile .emoji{font-size:27px}.tile strong{display:block;margin:8px 0 3px}.tile small{color:var(--muted)}
+.panel{margin-top:14px}.panel h2{margin:0 0 12px;font-size:20px}
+.word{font-size:26px;font-weight:800;color:var(--blue)}.translation{margin-top:8px;line-height:1.7}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.primary{background:var(--blue);color:white;cursor:pointer}.soft{background:var(--sky);color:var(--blue);cursor:pointer}
+.question{font-weight:700;margin:10px 0}.answer{display:block;width:100%;text-align:left;background:#f3f6fb;color:var(--ink);margin:8px 0;cursor:pointer}
+.tense-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tense-card{background:#f3f6fb;color:var(--ink);text-align:left;border:1px solid #e3eaf5;cursor:pointer;padding:12px;border-radius:12px}.tense-card strong{display:block;color:var(--blue);font-size:14px}.tense-card small{color:var(--muted)}.feedback{min-height:25px;font-weight:700;margin-top:8px}.muted{color:var(--muted);font-size:14px}
+.level-box{background:#fff;border:1px solid #e2eaf5;border-radius:16px;padding:14px;margin:16px 0 10px;box-shadow:0 3px 14px #18365b0d}.level-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:10px}.level-buttons button{padding:10px 4px;background:#f0f5fc;color:#173b70;font-weight:800;border:1px solid #dce6f4}.level-buttons button.active{background:#173b70;color:white}.level-note{font-size:13px;color:#65738a;margin:8px 0 0}footer{text-align:center;color:var(--muted);padding:25px 12px;font-size:13px}
+.game-stat{background:#f3f7ff;border:1px solid #dce7f7;border-radius:13px;padding:12px;margin:8px 0}.xp-track{height:10px;background:#e5ebf5;border-radius:20px;overflow:hidden}.xp-fill{height:100%;background:#2868b2;border-radius:20px}.medal{display:inline-block;background:#f3f6fb;border:1px solid #e0e7f2;border-radius:20px;padding:7px 10px;margin:4px;font-size:13px}.medal.locked{opacity:.45}.rank-row{display:flex;justify-content:space-between;gap:10px;padding:10px;border-bottom:1px solid #e5ebf5}.profile-input{width:100%;padding:11px;border:1px solid #dce4f0;border-radius:12px;margin:7px 0}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.library-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.library-item{padding:12px;border:1px solid #e3eaf5;border-radius:13px;margin:8px 0;background:#f8faff}.library-item b{color:var(--blue)}.library-item small{display:block;color:var(--muted);margin-top:5px}.library-controls{display:flex;gap:8px;flex-wrap:wrap}.library-controls input{flex:1;min-width:150px;border:1px solid #dce4f0;border-radius:12px;padding:11px}.ai-note{background:#fff8e8;border:1px solid #f2dfb3;border-radius:12px;padding:10px;margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="brand">🌍 Easy English</div>
+ <select id="lang" aria-label="Language">
+  <option value="tg">Тоҷикӣ</option><option value="ru">Русский</option><option value="en">English</option>
+ </select></div>
+ <h1 id="welcome">Англисиро осон омӯз!</h1>
+ <p id="subtitle">Калимаҳо, грамматика ва тестҳо — дар як ҷо.</p>
+</header>
+<main>
+ <section class="level-box" aria-label="English level">
+  <div><strong id="levelHeading">Сатҳи англисии худро интихоб кун</strong> · <span id="currentLevel">Ҳоло интихоб нашудааст</span></div>
+  <div class="level-buttons">
+   <button id="lvA1" onclick="chooseLevel('A1')">A1</button><button id="lvA2" onclick="chooseLevel('A2')">A2</button><button id="lvB1" onclick="chooseLevel('B1')">B1</button><button id="lvB2" onclick="chooseLevel('B2')">B2</button>
+  </div>
+  <p class="level-note" id="levelNote">Сатҳро интихоб кун. Баъдтар онро иваз карда метавонӣ.</p>
+ </section>
+ <div class="grid">
+  <button class="tile" onclick="showWords()"><span class="emoji">📚</span><strong id="vocabTitle">Калимаҳо</strong><small id="vocabDesc">Калимаҳои навро омӯз</small></button>
+  <button class="tile" onclick="showGrammar()"><span class="emoji">📖</span><strong id="grammarTitle">Грамматика</strong><small id="grammarDesc">Қоидаҳои асосӣ</small></button>
+  <button class="tile" onclick="showQuiz()"><span class="emoji">📝</span><strong id="quizTitle">Тест</strong><small id="quizDesc">Донишатро бисанҷ</small></button>
+  <button class="tile" onclick="showPronunciation()"><span class="emoji">🔊</span><strong>Pronunciation</strong><small id="pronDesc">Талаффузро машқ кун</small></button>
+  <button class="tile" onclick="showGame()"><span class="emoji">🎮</span><strong>Games</strong><small id="gameDesc">Бо бозӣ омӯз</small></button>
+  <button class="tile" onclick="showProgress()"><span class="emoji">📈</span><strong id="progressTitle">Пешрафт</strong><small id="progressDesc">Натиҷаҳои худро бин</small></button>
+  <button class="tile" onclick="showRewards()"><span class="emoji">🏆</span><strong>Rewards & Ranking</strong><small>XP, сатҳҳо ва медалҳо</small></button>
+  <button class="tile" onclick="showPhrase()"><span class="emoji">💬</span><strong id="phraseTitle">Ибораҳо</strong><small id="phraseDesc">Ибораҳои ҳаррӯза</small></button>
+  <button class="tile" onclick="showEverydayLibrary()"><span class="emoji">🗣️</span><strong>Everyday English</strong><small>100 ибора ва 80 феъл</small></button>
+  <button class="tile" onclick="showAbout()"><span class="emoji">🎯</span><strong id="aboutTitle">Дар бораи мо</strong><small id="aboutDesc">Ҳадафи омӯзиш</small></button>
+  <button class="tile" onclick="showTeacher()"><span class="emoji">👩‍🏫</span><strong id="teacherTitle">Муаллимаи AI</strong><small id="teacherDesc">Бо Miss Easy машқ кун</small></button>
+ </div>
+ <section id="content" class="panel" aria-live="polite">
+  <h2 id="startTitle">Аз ин ҷо оғоз кун</h2>
+  <p id="startText">Яке аз бахшҳоро интихоб кун. Забони шарҳро аз боло иваз карда метавонӣ.</p>
+ </section>
+</main>
+<footer>Easy English · Version 24</footer>
+<script>
+const data={
+ tg:{
+ welcome:"Англисиро осон омӯз!",subtitle:"Калимаҳо, грамматика ва тестҳо — дар як ҷо.",
+ vocabTitle:"Калимаҳо",vocabDesc:"Калимаҳои навро омӯз",grammarTitle:"Грамматика",grammarDesc:"Қоидаҳои асосӣ",quizTitle:"Тест",quizDesc:"Донишатро бисанҷ",pronDesc:"Талаффузро машқ кун",gameDesc:"Бо бозӣ омӯз",phraseTitle:"Ибораҳо",phraseDesc:"Ибораҳои ҳаррӯза",aboutTitle:"Дар бораи мо",aboutDesc:"Ҳадафи омӯзиш",progressTitle:"Пешрафт",progressDesc:"Натиҷаҳои худро бин",
+ startTitle:"Аз ин ҷо оғоз кун",startText:"Яке аз бахшҳоро интихоб кун. Забони шарҳро аз боло иваз карда метавонӣ.",teacherTitle:"Муаллимаи AI",teacherDesc:"Бо Miss Easy машқ кун",teacher:"Муаллимаи зеҳни сунъӣ",teacherIntro:"Салом! Ман Miss Easy ҳастам. Ман метавонам барои машқи англисӣ ба ту ёрӣ диҳам. Ин намоиши аввалия аст.",teacherPlaceholder:"Ҷавобатро навис...",teacherSend:"Фиристодан",teacherPrompt:"Мавзӯъ интихоб кун ё ба англисӣ навис.",teacherLesson:"Дарси кӯтоҳ",teacherTopic:"Мавзӯи суҳбат",teacherDemo:"Ҳоло Miss Easy бо ҷавобҳои омӯзишии омодашуда кор мекунад. Барои гуфтугӯи воқеии AI сервери амн ва пайвасти API лозим аст; калиди махфиро ба ин HTML нагузор.",
+ vocab:"Калимаҳо",grammar:"Грамматика",quiz:"Тест",phrases:"Ибораҳои ҳаррӯза",about:"Easy English барои омӯзиши забони англисӣ сохта шудааст. Ҳар рӯз каме машқ кун!",
+ next:"Калимаи нав",meaning:"Тарҷума",example:"Мисол",listen:"Гӯш кардани талаффуз",learned:"Омӯхтам",already:"Ин калима аллакай қайд шудааст",progress:"Калимаҳои омӯхташуда",correct:"Офарин! Ҷавоб дуруст аст.",wrong:"Ин ҷавоб дуруст нест. Бори дигар кӯшиш кун.",question:"«Apple» чӣ маъно дорад?",options:["Себ","Китоб","Об"],grammarText:"Present Simple барои одатҳо ва амалҳои такрорӣ истифода мешавад. Мисол: I study English. — Ман англисӣ меомӯзам.",phraseText:"Hello! — Салом!\nHow are you? — Шумо чӣ хелед?\nThank you. — Ташаккур."
+ },
+ ru:{
+ welcome:"Изучай английский легко!",subtitle:"Слова, грамматика и тесты — в одном месте.",
+ vocabTitle:"Слова",vocabDesc:"Изучай новые слова",grammarTitle:"Грамматика",grammarDesc:"Основные правила",quizTitle:"Тест",quizDesc:"Проверь свои знания",pronDesc:"Практикуй произношение",gameDesc:"Учись играя",phraseTitle:"Фразы",phraseDesc:"Фразы на каждый день",aboutTitle:"О приложении",aboutDesc:"Цель обучения",progressTitle:"Прогресс",progressDesc:"Посмотри свои результаты",
+ startTitle:"Начни отсюда",startText:"Выбери один из разделов. Язык объяснений можно изменить сверху.",teacherTitle:"AI-учитель",teacherDesc:"Практикуйся с Miss Easy",teacher:"ИИ-учитель",teacherIntro:"Привет! Я Miss Easy. Я помогу тебе практиковать английский. Это первая демонстрационная версия.",teacherPlaceholder:"Напиши свой ответ...",teacherSend:"Отправить",teacherPrompt:"Выбери тему или напиши по-английски.",teacherLesson:"Короткий урок",teacherTopic:"Тема для разговора",teacherDemo:"Пока Miss Easy использует подготовленные учебные ответы. Для настоящего ИИ нужен защищённый сервер и API; не помещайте секретный ключ в HTML.",
+ vocab:"Слова",grammar:"Грамматика",quiz:"Тест",phrases:"Фразы на каждый день",about:"Easy English создан для изучения английского языка. Занимайся понемногу каждый день!",
+ next:"Следующее слово",meaning:"Перевод",example:"Пример",listen:"Прослушать произношение",learned:"Выучил(а)",already:"Это слово уже отмечено",progress:"Выученные слова",correct:"Отлично! Ответ правильный.",wrong:"Ответ неверный. Попробуй ещё раз.",question:"Что означает «Apple»?",options:["Яблоко","Книга","Вода"],grammarText:"Present Simple используется для привычек и повторяющихся действий. Пример: I study English. — Я изучаю английский.",phraseText:"Hello! — Привет!\nHow are you? — Как дела?\nThank you. — Спасибо."
+ },
+ en:{
+ welcome:"Learn English the easy way!",subtitle:"Vocabulary, grammar and quizzes — all in one place.",
+ vocabTitle:"Vocabulary",vocabDesc:"Learn new words",grammarTitle:"Grammar",grammarDesc:"Basic rules",quizTitle:"Quiz",quizDesc:"Test your knowledge",pronDesc:"Practise pronunciation",gameDesc:"Learn with games",phraseTitle:"Phrases",phraseDesc:"Everyday expressions",aboutTitle:"About",aboutDesc:"Learning goal",progressTitle:"Progress",progressDesc:"View your results",
+ startTitle:"Start here",startText:"Choose a section. You can change the explanation language above.",teacherTitle:"AI Teacher",teacherDesc:"Practise with Miss Easy",teacher:"AI Teacher",teacherIntro:"Hello! I am Miss Easy. I can help you practise English. This is the first demo version.",teacherPlaceholder:"Write your answer...",teacherSend:"Send",teacherPrompt:"Choose a topic or write in English.",teacherLesson:"Mini lesson",teacherTopic:"Conversation topic",teacherDemo:"This version uses guided practice. Live AI needs a secure server and an API connection; never put a private API key in this HTML file.",
+ vocab:"Vocabulary",grammar:"Grammar",quiz:"Quiz",phrases:"Everyday phrases",about:"Easy English is made to help you learn English. Practise a little every day!",
+ next:"Next word",meaning:"Meaning",example:"Example",listen:"Listen to pronunciation",learned:"I learned it",already:"This word is already marked",progress:"Words learned",correct:"Great! That is correct.",wrong:"Not quite. Try again.",question:"What does “Apple” mean?",options:["Apple","Book","Water"],grammarText:"Use the Present Simple for habits and repeated actions. Example: I study English.",phraseText:"Hello! — A greeting.\nHow are you? — Asking about someone.\nThank you. — Showing gratitude."
+ }};
+const words=[
+ {en:"Apple",tg:"Себ",ru:"Яблоко",ex:"I eat an apple."},
+ {en:"Book",tg:"Китоб",ru:"Книга",ex:"This is my book."},
+ {en:"Water",tg:"Об",ru:"Вода",ex:"I drink water."},
+ {en:"Teacher",tg:"Омӯзгор",ru:"Учитель",ex:"She is a teacher."},
+ {en:"Friend",tg:"Дӯст",ru:"Друг",ex:"He is my friend."},
+ {en:"School",tg:"Мактаб",ru:"Школа",ex:"I go to school."},
+ {en:"Family",tg:"Оила",ru:"Семья",ex:"I love my family."},
+ {en:"Happy",tg:"Хушбахт",ru:"Счастливый",ex:"I am happy today."},
+ {en:"Beautiful",tg:"Зебо",ru:"Красивый",ex:"It is a beautiful day."},
+ {en:"Learn",tg:"Омӯхтан",ru:"Учить",ex:"I learn English."},
+ {en:"Always",tg:"Ҳамеша",ru:"Всегда",ex:"I always read in the evening."},
+ {en:"Usually",tg:"Одатан",ru:"Обычно",ex:"She usually walks to school."},
+ {en:"Sometimes",tg:"Баъзан",ru:"Иногда",ex:"We sometimes play football."},
+ {en:"Never",tg:"Ҳеҷ гоҳ",ru:"Никогда",ex:"He never drinks coffee."},
+ {en:"Morning",tg:"Субҳ",ru:"Утро",ex:"I study English in the morning."},
+ {en:"Evening",tg:"Шом",ru:"Вечер",ex:"I read a book in the evening."},
+ {en:"Breakfast",tg:"Наҳорӣ",ru:"Завтрак",ex:"I have breakfast at home."},
+ {en:"Homework",tg:"Вазифаи хонагӣ",ru:"Домашнее задание",ex:"I do my homework after school."},
+ {en:"Question",tg:"Савол",ru:"Вопрос",ex:"Please ask a question."},
+ {en:"Answer",tg:"Ҷавоб",ru:"Ответ",ex:"I know the answer."}
+];
+let learnedWords=JSON.parse(localStorage.getItem("eeLearnedWords")||"[]");
+let learnedCount=learnedWords.length;
+let activityDays=JSON.parse(localStorage.getItem("eeActivityDays")||"[]");
+function recordStudyDay(){const day=new Date().toISOString().slice(0,10);if(!activityDays.includes(day)){activityDays.push(day);activityDays=activityDays.slice(-365);localStorage.setItem("eeActivityDays",JSON.stringify(activityDays));}}
+function studyStreak(){const set=new Set(activityDays);let d=new Date();let key=d.toISOString().slice(0,10);if(!set.has(key)){d.setDate(d.getDate()-1);key=d.toISOString().slice(0,10);if(!set.has(key))return 0;}let count=0;while(set.has(key)){count++;d.setDate(d.getDate()-1);key=d.toISOString().slice(0,10);}return count;}
+let wi=0;const lang=document.getElementById('lang');let current='tg';
+const levelNames={
+ A1:{tg:'Оғозӣ — ибораҳо ва ҷумлаҳои хеле сода',ru:'Начальный — простые слова и предложения',en:'Beginner — basic words and simple sentences'},
+ A2:{tg:'Пойгоҳӣ — гуфтугӯҳои ҳаррӯза',ru:'Базовый — повседневное общение',en:'Elementary — everyday conversations'},
+ B1:{tg:'Миёна — мустақилона муошират кардан',ru:'Средний — самостоятельное общение',en:'Intermediate — communicate independently'},
+ B2:{tg:'Аз миёна боло — матн ва баҳсҳои мураккабтар',ru:'Выше среднего — сложные тексты и обсуждения',en:'Upper-intermediate — more complex texts and discussions'}
+};
+let chosenLevel=localStorage.getItem('eeEnglishLevel')||'';
+function updateLevelUI(){
+ const heading=document.getElementById('levelHeading'),currentEl=document.getElementById('currentLevel'),note=document.getElementById('levelNote');
+ heading.textContent=current==='tg'?'Сатҳи англисии худро интихоб кун':current==='ru'?'Выбери свой уровень английского':'Choose your English level';
+ currentEl.textContent=chosenLevel|| (current==='tg'?'Ҳоло интихоб нашудааст':current==='ru'?'Пока не выбран':'Not selected');
+ note.textContent=chosenLevel?levelNames[chosenLevel][current]:(current==='tg'?'Сатҳро интихоб кун. Баъдтар онро иваз карда метавонӣ.':current==='ru'?'Выбери уровень. Позже его можно изменить.':'Choose a level. You can change it later.');
+ ['A1','A2','B1','B2'].forEach(l=>document.getElementById('lv'+l).classList.toggle('active',chosenLevel===l));
+}
+function chooseLevel(level){chosenLevel=level;localStorage.setItem('eeEnglishLevel',level);updateLevelUI();}
+
+function t(k){return data[current][k]||k}
+function setContent(title,body){document.getElementById('content').innerHTML=`<h2>${title}</h2>${body}`}
+function update(){current=lang.value;Object.keys(data[current]).forEach(k=>{let el=document.getElementById(k);if(el)el.textContent=data[current][k]});updateLevelUI();}
+lang.addEventListener('change',update);
+
+function speechMessage(message){
+ let el=document.getElementById("speechStatus");
+ if(!el){
+  el=document.createElement("div");
+  el.id="speechStatus";
+  el.setAttribute("role","status");
+  el.setAttribute("aria-live","polite");
+  el.style.cssText="margin:12px 0;padding:12px;border-radius:12px;background:#eaf2ff;color:#173b70;font-size:14px;line-height:1.5";
+  const content=document.getElementById("content");
+  if(content)content.appendChild(el); else document.body.appendChild(el);
+ }
+ el.textContent=message;
+}
+function speechDiagnostics(){
+ const synth=window.speechSynthesis;
+ if(!synth || typeof window.SpeechSynthesisUtterance==="undefined"){
+  speechMessage("🔧 Ин муҳит Web Speech-ро дастгирӣ намекунад. Файлро мустақиман дар Google Chrome кушо, на дар дохили пешнамоиши GitHub.");
+  return;
+ }
+ const voices=synth.getVoices?synth.getVoices():[];
+ const english=voices.filter(v=>/^en([_-]|$)/i.test(v.lang));
+ speechMessage(english.length
+  ? "✅ Системаи овоз фаъол аст. Овозҳои англисӣ ёфт шуданд: "+english.length+". Тугмаи 🔊-ро пахш кун."
+  : "⚠️ Chrome дастгирии талаффуз дорад, аммо овози English бор нашудааст. Дар Android Text-to-speech / Speech Services by Google-ро фаъол карда, English-ро насб кун; баъд Chrome-ро аз нав кушо.");
+}
+function speakEnglish(text){
+ const phrase=String(text==null?"":text).trim();
+ if(!phrase){speechMessage("Матни талаффуз ёфт нашуд.");return;}
+ const synth=window.speechSynthesis;
+ if(!synth || typeof window.SpeechSynthesisUtterance==="undefined"){
+  speechMessage("❌ Ин браузер садои дохилиро дастгирӣ намекунад. Файлро дар Google Chrome кушо, на дар пешнамоиши GitHub.");
+  return;
+ }
+ try{
+  // Stop the previous item so every Everyday English button reads its own text.
+  synth.cancel();
+  synth.resume();
+  const utterance=new SpeechSynthesisUtterance(phrase);
+  utterance.lang="en-US";
+  utterance.rate=0.82;
+  utterance.pitch=1;
+  utterance.volume=1;
+  const chooseEnglishVoice=()=>{
+   const voices=synth.getVoices?synth.getVoices():[];
+   return voices.find(v=>/^en[-_]US$/i.test(v.lang))
+     || voices.find(v=>/^en[-_]GB$/i.test(v.lang))
+     || voices.find(v=>/^en([_-]|$)/i.test(v.lang));
+  };
+  const voice=chooseEnglishVoice();
+  if(voice)utterance.voice=voice;
+  let started=false;
+  utterance.onstart=()=>{started=true;speechMessage("🔊 Everyday English: "+phrase);};
+  utterance.onend=()=>speechMessage("✅ Тамом шуд. Барои шунидани такрорӣ 🔊-ро пахш кун.");
+  utterance.onerror=(event)=>{
+   const err=event&&event.error?event.error:"unknown";
+   speechMessage("❌ Системаи овоз хато дод: "+err+". Дар Android овози English (Text-to-speech) бояд фаъол бошад.");
+  };
+  // Speak immediately on the user's tap; some Android devices populate voices later.
+  synth.speak(utterance);
+  speechMessage("⏳ Дархости талаффуз фиристода шуд...");
+  // A short recovery attempt helps Android Chrome when its speech queue is initially paused.
+  setTimeout(()=>{
+   if(!started && synth.speaking===false){
+    try{
+     synth.cancel();
+     const retry=new SpeechSynthesisUtterance(phrase);
+     retry.lang="en-US";retry.rate=0.82;retry.pitch=1;retry.volume=1;
+     const v=chooseEnglishVoice();if(v)retry.voice=v;
+     retry.onstart=()=>speechMessage("🔊 Everyday English: "+phrase);
+     retry.onend=()=>speechMessage("✅ Тамом шуд.");
+     retry.onerror=(e)=>speechMessage("❌ Овоз оғоз нашуд: "+(e&&e.error?e.error:"unknown")+". Танзимоти Text-to-speech-и Android-ро санҷ.");
+     synth.resume();synth.speak(retry);
+    }catch(e){speechMessage("❌ Овоз оғоз нашуд. Chrome ва Text-to-speech-и Android-ро санҷ.");}
+   }
+  },900);
+ }catch(error){
+  speechMessage("❌ Талаффуз оғоз нашуд. Google Chrome ва Text-to-speech-и Android-ро санҷ.");
+ }
+}
+if(window.speechSynthesis){
+ window.speechSynthesis.onvoiceschanged=()=>{ /* Voices become available after Android loads its TTS engine. */ };
+}
+function showWords(){
+ const w=words[wi%words.length];
+ setContent(t('vocab'),`<div class="word">${w.en}</div>
+ <div class="translation"><b>${t('meaning')}:</b><br>🇹🇯 ${w.tg}<br>🇷🇺 ${w.ru}<br><br><b>${t('example')}:</b> ${w.ex}</div>
+ <div class="actions">
+ <button class="soft" onclick="speakEnglish(decodeURIComponent(this.dataset.say))" data-say="${encodeURIComponent(w.en)}">🔊 ${t('listen')}</button>
+ <button class="soft" onclick="speakEnglish(decodeURIComponent(this.dataset.say))" data-say="${encodeURIComponent(w.ex)}">▶ ${t('example')}</button>
+ <button class="soft" id="learnBtn" onclick="markLearned()" ${learnedWords.includes(w.en)?"disabled":""}>✓ ${learnedWords.includes(w.en)?t('already'):t('learned')}</button>
+ <button class="primary" onclick="wi++;showWords()">${t('next')}</button>
+ <p class="muted">${t('progress')}: <strong id="learnedCount">${learnedCount}</strong></p>
+ </div>`);
+}
+
+// Easy English game-style progress: saved on this device.
+let eeXP=Math.max(0,Number(localStorage.getItem('eeXP')||0));
+let eeNickname=localStorage.getItem('eeNickname')||'Донишҷӯ';
+function saveGameProfile(){localStorage.setItem('eeXP',String(eeXP));localStorage.setItem('eeNickname',eeNickname);}
+function awardXP(amount,reason){
+ const n=Math.max(0,Math.floor(Number(amount)||0));
+ if(!n)return;
+ eeXP+=n;saveGameProfile();
+}
+function learnerRank(){
+ if(eeXP>=2000)return {name:{tg:'Устоди олӣ',ru:'Мастер',en:'Master'},min:2000,next:3000};
+ if(eeXP>=1000)return {name:{tg:'Мутахассис',ru:'Эксперт',en:'Expert'},min:1000,next:2000};
+ if(eeXP>=500)return {name:{tg:'Омӯзандаи пешрафта',ru:'Продвинутый',en:'Advanced Learner'},min:500,next:1000};
+ if(eeXP>=200)return {name:{tg:'Омӯзандаи фаъол',ru:'Активный ученик',en:'Active Learner'},min:200,next:500};
+ if(eeXP>=50)return {name:{tg:'Омӯзандаи нав',ru:'Новичок',en:'Beginner Learner'},min:50,next:200};
+ return {name:{tg:'Қадами аввал',ru:'Первый шаг',en:'First Steps'},min:0,next:50};
+}
+function gameStats(){
+ const learned=JSON.parse(localStorage.getItem('eeLearnedWords')||'[]');
+ const quizzes=JSON.parse(localStorage.getItem('eeQuizHistory')||'[]');
+ const rank=learnerRank();
+ const pct=Math.min(100,Math.round((eeXP-rank.min)/(rank.next-rank.min)*100));
+ return {learned,quizzes,rank,pct};
+}
+function badgeList(){
+ const st=gameStats(), streak=studyStreak();
+ const defs=[
+  {icon:'🥉',name:{tg:'Оғози хуб',ru:'Хороший старт',en:'Good Start'},desc:{tg:'5 калима омӯз',ru:'Выучи 5 слов',en:'Learn 5 words'},ok:st.learned.length>=5},
+  {icon:'🥈',name:{tg:'Дӯстдори луғат',ru:'Любитель слов',en:'Word Collector'},desc:{tg:'20 калима омӯз',ru:'Выучи 20 слов',en:'Learn 20 words'},ok:st.learned.length>=20},
+  {icon:'🥇',name:{tg:'Китобдӯст',ru:'Книжный мастер',en:'Vocabulary Star'},desc:{tg:'50 калима омӯз',ru:'Выучи 50 слов',en:'Learn 50 words'},ok:st.learned.length>=50},
+  {icon:'📝',name:{tg:'Санҷишгар',ru:'Тест-мастер',en:'Quiz Starter'},desc:{tg:'5 тест анҷом деҳ',ru:'Пройди 5 тестов',en:'Complete 5 quizzes'},ok:st.quizzes.length>=5},
+  {icon:'🏅',name:{tg:'Қаҳрамони тест',ru:'Чемпион тестов',en:'Quiz Champion'},desc:{tg:'20 тест анҷом деҳ',ru:'Пройди 20 тестов',en:'Complete 20 quizzes'},ok:st.quizzes.length>=20},
+  {icon:'🔥',name:{tg:'Се рӯзи пайдарпай',ru:'Три дня подряд',en:'3-Day Streak'},desc:{tg:'3 рӯз пайдарпай омӯз',ru:'Занимайся 3 дня подряд',en:'Study 3 days in a row'},ok:streak>=3},
+  {icon:'💎',name:{tg:'1000 XP',ru:'1000 XP',en:'1000 XP'},desc:{tg:'1000 хол ҷамъ кун',ru:'Набери 1000 очков',en:'Earn 1000 XP'},ok:eeXP>=1000}
+ ];
+ return defs;
+}
+function showRewards(){
+ const st=gameStats(),name=st.rank.name[current],next=st.rank.next;
+ const labels=current==='tg'?{xp:'Холҳои XP',level:'Сатҳи омӯзиш',next:'То сатҳи нав',badges:'Медалҳо',rank:'Рейтинг',profile:'Номи бозигар',save:'Нигоҳ доштан',note:'Ин рейтинг ҳоло танҳо дар ҳамин телефон нигоҳ дошта мешавад. Барои рейтинги воқеии ҳамаи донишҷӯён сервер ва ҳисобҳои корбарӣ лозиманд.'}:
+ current==='ru'?{xp:'Очки XP',level:'Уровень обучения',next:'До следующего уровня',badges:'Медали',rank:'Рейтинг',profile:'Имя игрока',save:'Сохранить',note:'Пока рейтинг хранится только на этом телефоне. Для общего рейтинга всех учеников нужны сервер и аккаунты.'}:
+ {xp:'XP points',level:'Learning level',next:'To next level',badges:'Badges',rank:'Ranking',profile:'Player name',save:'Save',note:'This ranking is stored on this device only. A shared student leaderboard needs a server and user accounts.'};
+ const earned=badgeList().filter(x=>x.ok).length;
+ setContent('🏆 Easy English Rewards',`<div class="game-stat"><b>${labels.xp}: ${eeXP} XP</b><p>${labels.level}: <strong>${name}</strong></p><div class="xp-track"><div class="xp-fill" style="width:${st.pct}%"></div></div><small>${labels.next}: ${Math.max(0,next-eeXP)} XP</small></div><div class="game-stat"><b>${labels.badges}: ${earned}/${badgeList().length}</b><div>${badgeList().map(x=>`<span class="medal ${x.ok?'':'locked'}" title="${x.desc[current]}">${x.icon} ${x.name[current]}</span>`).join('')}</div></div><div class="game-stat"><b>${labels.rank}</b><div class="rank-row"><span>🏆 ${escapeGameText(eeNickname)}</span><strong>${eeXP} XP</strong></div><p class="muted">${labels.note}</p></div><div class="game-stat"><label for="eeNicknameInput"><b>${labels.profile}</b></label><input class="profile-input" id="eeNicknameInput" maxlength="24" value="${escapeGameText(eeNickname)}"><button class="primary" onclick="saveNickname()">${labels.save}</button></div><p class="muted">${current==='tg'?'Барои омӯзиши калима +10 XP, барои ҷавоби дуруст дар бозӣ +5 XP ва барои анҷоми тест хол мегирӣ.':current==='ru'?'За изучение слова +10 XP, за правильный ответ в игре +5 XP, за завершение теста начисляются очки.':'Earn +10 XP for learning a word, +5 XP for a correct game answer, and points for completing a quiz.'}</p>`);
+}
+function escapeGameText(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function saveNickname(){const el=document.getElementById('eeNicknameInput');if(el){eeNickname=(el.value.trim()||'Донишҷӯ').slice(0,24);saveGameProfile();showRewards();}}
+
+function markLearned(){recordStudyDay();const word=words[wi%words.length].en;if(learnedWords.includes(word))return;learnedWords.push(word);localStorage.setItem("eeLearnedWords",JSON.stringify(learnedWords));awardXP(10,"word");learnedCount=learnedWords.length;const el=document.getElementById("learnedCount");if(el)el.textContent=learnedCount;const btn=document.getElementById("learnBtn");if(btn){btn.disabled=true;btn.textContent="✓ "+t("already");}}
+const tenses=[
+ {n:'Present Simple',tg:'Замони ҳозираи одӣ',ru:'Настоящее простое',use:{tg:'Барои одатҳо ва амалҳои такрорӣ.',ru:'Для привычек и повторяющихся действий.',en:'For habits and repeated actions.'},form:'Subject + V1 (he/she/it: V-s)',ex:'She works every day.',tr:{tg:'Ӯ ҳар рӯз кор мекунад.',ru:'Она работает каждый день.',en:'A regular daily action.'}},
+ {n:'Present Continuous',tg:'Замони ҳозираи давомдор',ru:'Настоящее длительное',use:{tg:'Барои амале, ки ҳозир идома дорад.',ru:'Для действия, происходящего сейчас.',en:'For an action happening now.'},form:'Subject + am/is/are + V-ing',ex:'I am reading now.',tr:{tg:'Ман ҳоло китоб хонда истодаам.',ru:'Я сейчас читаю.',en:'The action is happening now.'}},
+ {n:'Present Perfect',tg:'Замони ҳозираи комил',ru:'Настоящее совершённое',use:{tg:'Барои амали гузашта бо натиҷаи ҳозира.',ru:'Для прошлого действия с результатом в настоящем.',en:'For a past action connected to the present.'},form:'Subject + have/has + V3',ex:'She has finished her work.',tr:{tg:'Ӯ корашро ба анҷом расондааст.',ru:'Она закончила свою работу.',en:'The completed action matters now.'}},
+ {n:'Present Perfect Continuous',tg:'Замони ҳозираи комили давомдор',ru:'Настоящее совершённое длительное',use:{tg:'Барои амале, ки аз гузашта оғоз шуда то ҳозир давом дорад.',ru:'Для действия, начавшегося в прошлом и продолжающегося до сих пор.',en:'For an action that started in the past and continues now.'},form:'Subject + have/has been + V-ing',ex:'I have been studying for two hours.',tr:{tg:'Ман ду соат боз хонда истодаам.',ru:'Я занимаюсь уже два часа.',en:'The activity began earlier and continues.'}},
+ {n:'Past Simple',tg:'Замони гузаштаи одӣ',ru:'Прошедшее простое',use:{tg:'Барои амали анҷомёфта дар вақти муайяни гузашта.',ru:'Для завершённого действия в определённое время в прошлом.',en:'For a completed action at a finished past time.'},form:'Subject + V2',ex:'We visited Dushanbe yesterday.',tr:{tg:'Мо дирӯз Душанберо дидан кардем.',ru:'Вчера мы посетили Душанбе.',en:'The action happened yesterday.'}},
+ {n:'Past Continuous',tg:'Замони гузаштаи давомдор',ru:'Прошедшее длительное',use:{tg:'Барои амале, ки дар лаҳзаи муайяни гузашта давом дошт.',ru:'Для действия, которое происходило в определённый момент прошлого.',en:'For an action in progress at a past moment.'},form:'Subject + was/were + V-ing',ex:'I was cooking at 7.',tr:{tg:'Ман соати 7 хӯрок мепухтам.',ru:'В семь часов я готовил(а).',en:'The action was in progress at that time.'}},
+ {n:'Past Perfect',tg:'Замони гузаштаи комил',ru:'Прошедшее совершённое',use:{tg:'Барои амале, ки пеш аз амали дигари гузашта анҷом ёфта буд.',ru:'Для действия, завершившегося до другого действия в прошлом.',en:'For an action completed before another past action.'},form:'Subject + had + V3',ex:'They had left before I arrived.',tr:{tg:'Пеш аз омадани ман онҳо рафта буданд.',ru:'Они ушли до того, как я приехал(а).',en:'Leaving happened before arriving.'}},
+ {n:'Past Perfect Continuous',tg:'Замони гузаштаи комили давомдор',ru:'Прошедшее совершённое длительное',use:{tg:'Барои давомнокии амал то як лаҳзаи гузашта.',ru:'Для длительности действия до определённого момента в прошлом.',en:'For the duration of an action up to a past moment.'},form:'Subject + had been + V-ing',ex:'He had been working for hours before lunch.',tr:{tg:'Ӯ пеш аз нисфирӯзӣ чанд соат кор карда буд.',ru:'До обеда он работал уже несколько часов.',en:'The work continued for a period before lunch.'}},
+ {n:'Future Simple',tg:'Замони ояндаи одӣ',ru:'Будущее простое',use:{tg:'Барои пешгӯӣ, қарор ё амали оянда.',ru:'Для прогнозов, решений или действий в будущем.',en:'For predictions, decisions or future actions.'},form:'Subject + will + V1',ex:'I will call you tomorrow.',tr:{tg:'Ман пагоҳ ба ту занг мезанам.',ru:'Я позвоню тебе завтра.',en:'The action will happen tomorrow.'}},
+ {n:'Future Continuous',tg:'Замони ояндаи давомдор',ru:'Будущее длительное',use:{tg:'Барои амале, ки дар вақти муайяни оянда давом мекунад.',ru:'Для действия, которое будет происходить в определённый момент будущего.',en:'For an action in progress at a future time.'},form:'Subject + will be + V-ing',ex:'At 8, I will be studying.',tr:{tg:'Соати 8 ман дар ҳоли хондан мешавам.',ru:'В восемь я буду заниматься.',en:'The action will be in progress at 8.'}},
+ {n:'Future Perfect',tg:'Замони ояндаи комил',ru:'Будущее совершённое',use:{tg:'Барои амале, ки то вақти муайяни оянда анҷом меёбад.',ru:'Для действия, которое завершится к определённому моменту в будущем.',en:'For an action completed by a future time.'},form:'Subject + will have + V3',ex:'She will have finished by Friday.',tr:{tg:'Ӯ то рӯзи ҷумъа корашро анҷом медиҳад.',ru:'К пятнице она уже закончит.',en:'Completion will happen by Friday.'}},
+ {n:'Future Perfect Continuous',tg:'Замони ояндаи комили давомдор',ru:'Будущее совершённое длительное',use:{tg:'Барои нишон додани давомнокии амал то вақти муайяни оянда.',ru:'Чтобы показать длительность действия к определённому моменту в будущем.',en:'To show how long an action will have continued by a future time.'},form:'Subject + will have been + V-ing',ex:'By June, I will have been living here for a year.',tr:{tg:'То моҳи июн як сол мешавад, ки ман дар ин ҷо зиндагӣ мекунам.',ru:'К июню исполнится год, как я здесь живу.',en:'The duration reaches one year by June.'}}
+];
+function showGrammar(){const label=current==='tg'?'12 замони англисӣ':current==='ru'?'12 английских времён':'12 English tenses';const hint=current==='tg'?'Барои дидани шарҳ, як замонро интихоб кун.':current==='ru'?'Выбери время, чтобы увидеть объяснение.':'Choose a tense to see its explanation.';setContent(t('grammar'),`<p>${hint}</p><div class="tense-list">${tenses.map((x,i)=>`<button class="tense-card" onclick="showTense(${i})"><strong>${i+1}. ${x.n}</strong><small>${current==='tg'?x.tg:current==='ru'?x.ru:x.n}</small></button>`).join('')}</div>`)}
+function showTense(i){const x=tenses[i],name=current==='tg'?x.tg:current==='ru'?x.ru:x.n;const use=x.use[current],translation=x.tr[current];const back=current==='tg'?'← Ба рӯйхат':current==='ru'?'← К списку':'← Back to list';const useLabel=current==='tg'?'Истифода':current==='ru'?'Когда используется':'Use';const formLabel=current==='tg'?'Сохтор':current==='ru'?'Формула':'Form';const exLabel=current==='tg'?'Мисол':current==='ru'?'Пример':'Example';setContent(t('grammar'),`<h3>${i+1}. ${x.n}</h3><p><b>${useLabel}:</b> ${use}</p><p><b>${formLabel}:</b><br><code>${x.form}</code></p><p><b>${exLabel}:</b><br><strong>${x.ex}</strong><br>${translation}</p><button class="primary" onclick="showGrammar()">${back}</button>`)}
+let quizBank=[
+ {q:{tg:"She ___ to school every day.",ru:"She ___ to school every day. Выбери правильную форму.",en:"She ___ to school every day."},o:{tg:["go","goes","going"],ru:["go","goes","going"],en:["go","goes","going"]},a:1,why:{tg:"Бо he/she/it дар Present Simple ба феъл -s илова мешавад: goes.",ru:"С he/she/it в Present Simple к глаголу добавляется -s: goes.",en:"With he/she/it in the Present Simple, the verb takes -s: goes."}},
+ {q:{tg:"Ҷумлаи дурустро интихоб кун: Ман англисӣ меомӯзам.",ru:"Выбери правильный перевод: Я изучаю английский.",en:"Choose the correct sentence: I study English."},o:{tg:["I studies English.","I studying English.","I study English."],ru:["I studies English.","I studying English.","I study English."],en:["I studies English.","I studying English.","I study English."]},a:2,why:{tg:"Бо I дар Present Simple шакли асосии феъл истифода мешавад: study.",ru:"С I в Present Simple используется основная форма глагола: study.",en:"With I, the base verb form is used in the Present Simple: study."}},
+ {q:{tg:"Шакли манфии 'I like tea' кадом аст?",ru:"Какая отрицательная форма у 'I like tea'?",en:"What is the negative form of 'I like tea'?"},o:{tg:["I not like tea.","I don't like tea.","I doesn't like tea."],ru:["I not like tea.","I don't like tea.","I doesn't like tea."],en:["I not like tea.","I don't like tea.","I doesn't like tea."]},a:1,why:{tg:"Барои I дар Present Simple шакли манфӣ бо don't сохта мешавад.",ru:"С I отрицание в Present Simple образуется с помощью don't.",en:"For I, the Present Simple negative uses don't."}},
+ {q:{tg:"Кадом калима феъл аст?",ru:"Какое слово является глаголом?",en:"Which word is a verb?"},o:{tg:["beautiful","quickly","write"],ru:["beautiful","quickly","write"],en:["beautiful","quickly","write"]},a:2,why:{tg:"Write маънои 'навиштан' дорад ва амалро ифода мекунад.",ru:"Write означает «писать» и обозначает действие.",en:"Write names an action, so it is a verb."}},
+ {q:{tg:"Ҷойи холиро пур кун: They ___ happy.",ru:"Заполни пропуск: They ___ happy.",en:"Complete the sentence: They ___ happy."},o:{tg:["am","is","are"],ru:["am","is","are"],en:["am","is","are"]},a:2,why:{tg:"Бо They шакли are истифода мешавад.",ru:"С местоимением They используется форма are.",en:"The pronoun They takes are."}}
+ ,
+ {q:{tg:"She ___ breakfast at 7.",ru:"She ___ breakfast at 7.",en:"She ___ breakfast at 7."},o:{tg:["have","has","having"],ru:["have","has","having"],en:["have","has","having"]},a:1,why:{tg:"Бо she дар Present Simple шакли has истифода мешавад.",ru:"С she в Present Simple используется has.",en:"With she, use has in the Present Simple."}},
+ {q:{tg:"Тарҷумаи 'usually' чист?",ru:"Как переводится 'usually'?",en:"What does 'usually' mean?"},o:{tg:["Ҳеҷ гоҳ","Одатан","Баъзан"],ru:["Никогда","Обычно","Иногда"],en:["Never","Usually","Sometimes"]},a:1,why:{tg:"Usually маънои «одатан»-ро дорад.",ru:"Usually означает «обычно».",en:"Usually means 'normally' or 'most of the time'."}},
+ {q:{tg:"They ___ English every day.",ru:"They ___ English every day.",en:"They ___ English every day."},o:{tg:["study","studies","studying"],ru:["study","studies","studying"],en:["study","studies","studying"]},a:0,why:{tg:"Бо they феъли асосӣ бе -s меояд: study.",ru:"С they используется основная форма без -s: study.",en:"With they, use the base verb without -s: study."}},
+ {q:{tg:"'Breakfast' ба тоҷикӣ чӣ мешавад?",ru:"Как переводится 'breakfast'?",en:"What does 'breakfast' mean?"},o:{tg:["Шом","Наҳорӣ","Вазифаи хонагӣ"],ru:["Вечер","Завтрак","Домашнее задание"],en:["Evening","Breakfast","Homework"]},a:1,why:{tg:"Breakfast маънои «наҳорӣ»-ро дорад.",ru:"Breakfast означает «завтрак».",en:"Breakfast means the morning meal."}},
+ {q:{tg:"I ___ my homework after school.",ru:"I ___ my homework after school.",en:"I ___ my homework after school."},o:{tg:["does","do","doing"],ru:["does","do","doing"],en:["does","do","doing"]},a:1,why:{tg:"Бо I дар Present Simple феъли do истифода мешавад.",ru:"С I в Present Simple используется do.",en:"With I, use do in the Present Simple."}}
+];
+let quizIndex=0,quizScore=0,quizAnswered=false;
+let quizHistory=JSON.parse(localStorage.getItem("eeQuizHistory")||"[]");
+const levelQuizBanks={
+ A1:[
+  {q:{tg:'I ___ a student.',ru:'I ___ a student.',en:'I ___ a student.'},o:{tg:['am','is','are'],ru:['am','is','are'],en:['am','is','are']},a:0,why:{tg:'Бо I шакли am истифода мешавад.',ru:'С I используется форма am.',en:'Use am with I.'}},
+  {q:{tg:'She ___ apples.',ru:'She ___ apples.',en:'She ___ apples.'},o:{tg:['like','likes','liking'],ru:['like','likes','liking'],en:['like','likes','liking']},a:1,why:{tg:'Бо she дар Present Simple ба феъл -s илова мешавад.',ru:'С she в Present Simple к глаголу добавляется -s.',en:'With she, add -s in the Present Simple.'}},
+  {q:{tg:'Тарҷумаи “dog” чист?',ru:'Как переводится “dog”?',en:'What does “dog” mean?'},o:{tg:['Гурба','Саг','Паранда'],ru:['Кошка','Собака','Птица'],en:['Cat','Dog','Bird']},a:1,why:{tg:'Dog — саг.',ru:'Dog — собака.',en:'Dog means a dog.'}},
+  {q:{tg:'They ___ at home.',ru:'They ___ at home.',en:'They ___ at home.'},o:{tg:['is','am','are'],ru:['is','am','are'],en:['is','am','are']},a:2,why:{tg:'Бо they шакли are меояд.',ru:'С they используется are.',en:'Use are with they.'}},
+  {q:{tg:'This is ___ orange.',ru:'This is ___ orange.',en:'This is ___ orange.'},o:{tg:['a','an','the'],ru:['a','an','the'],en:['a','an','the']},a:1,why:{tg:'Пеш аз садои садонок an истифода мешавад.',ru:'Перед гласным звуком используется an.',en:'Use an before a vowel sound.'}},
+  {q:{tg:'We ___ football on Sundays.',ru:'We ___ football on Sundays.',en:'We ___ football on Sundays.'},o:{tg:['plays','play','playing'],ru:['plays','play','playing'],en:['plays','play','playing']},a:1,why:{tg:'Бо we дар Present Simple феъли асосӣ бе -s меояд.',ru:'С we в Present Simple используется глагол без -s.',en:'With we, use the base verb without -s.'}},
+  {q:{tg:'What is the plural of “child”?',ru:'Какое множественное число у “child”?',en:'What is the plural of “child”? '},o:{tg:['childs','children','childes'],ru:['childs','children','childes'],en:['childs','children','childes']},a:1,why:{tg:'Шакли ҷамъи child — children аст.',ru:'Множественное число child — children.',en:'The plural form of child is children.'}},
+  {q:{tg:'There ___ two books on the table.',ru:'There ___ two books on the table.',en:'There ___ two books on the table.'},o:{tg:['is','are','am'],ru:['is','are','am'],en:['is','are','am']},a:1,why:{tg:'Бо исми ҷамъи books шакли there are меояд.',ru:'С существительным во множественном числе books используется there are.',en:'Use there are with the plural noun books.'}},
+  {q:{tg:'“Beautiful” чӣ маъно дорад?',ru:'Что означает “beautiful”?',en:'What does “beautiful” mean?'},o:{tg:['Зебо','Зуд','Хаста'],ru:['Красивый','Быстрый','Уставший'],en:['Beautiful','Fast','Tired']},a:0,why:{tg:'Beautiful маънои зебо дорад.',ru:'Beautiful означает красивый.',en:'Beautiful means attractive or pleasing.'}},
+  {q:{tg:'Can you ___ me, please?',ru:'Can you ___ me, please?',en:'Can you ___ me, please?'},o:{tg:['helps','help','helping'],ru:['helps','help','helping'],en:['helps','help','helping']},a:1,why:{tg:'Пас аз can феъли асосӣ бе -s ва бе -ing меояд.',ru:'После can используется начальная форма глагола без -s и -ing.',en:'A modal verb such as can is followed by the base form.'}}
+ ],
+ A2:[
+  {q:{tg:'Yesterday we ___ a film.',ru:'Yesterday we ___ a film.',en:'Yesterday we ___ a film.'},o:{tg:['watch','watched','watches'],ru:['watch','watched','watches'],en:['watch','watched','watches']},a:1,why:{tg:'Yesterday нишон медиҳад, ки Past Simple лозим аст: watched.',ru:'Yesterday указывает на Past Simple: watched.',en:'Yesterday signals the Past Simple: watched.'}},
+  {q:{tg:'There ___ some milk in the fridge.',ru:'There ___ some milk in the fridge.',en:'There ___ some milk in the fridge.'},o:{tg:['is','are','am'],ru:['is','are','am'],en:['is','are','am']},a:0,why:{tg:'Milk исми ҳисобнашаванда аст; there is истифода мешавад.',ru:'Milk — неисчисляемое существительное; используем there is.',en:'Milk is uncountable, so use there is.'}},
+  {q:{tg:'I have lived here ___ 2022.',ru:'I have lived here ___ 2022.',en:'I have lived here ___ 2022.'},o:{tg:['for','since','during'],ru:['for','since','during'],en:['for','since','during']},a:1,why:{tg:'Since бо нуқтаи оғози вақт истифода мешавад.',ru:'Since используется с начальным моментом времени.',en:'Use since with a starting point in time.'}},
+  {q:{tg:'If it rains, we ___ at home.',ru:'If it rains, we ___ at home.',en:'If it rains, we ___ at home.'},o:{tg:['stay','will stay','stayed'],ru:['stay','will stay','stayed'],en:['stay','will stay','stayed']},a:1,why:{tg:'First Conditional: If + Present Simple, will + verb.',ru:'First Conditional: If + Present Simple, will + verb.',en:'First Conditional: If + Present Simple, will + verb.'}},
+  {q:{tg:'You ___ wear a seat belt in a car.',ru:'You ___ wear a seat belt in a car.',en:'You ___ wear a seat belt in a car.'},o:{tg:['should','might','would'],ru:['should','might','would'],en:['should','might','would']},a:0,why:{tg:'Should барои маслиҳат ё тавсия истифода мешавад.',ru:'Should используется для совета или рекомендации.',en:'Should is used to give advice or a recommendation.'}},
+  {q:{tg:'This book is ___ than that one.',ru:'This book is ___ than that one.',en:'This book is ___ than that one.'},o:{tg:['interesting','more interesting','most interesting'],ru:['interesting','more interesting','most interesting'],en:['interesting','more interesting','most interesting']},a:1,why:{tg:'Барои муқоисаи сифатҳои дароз more + adjective истифода мешавад.',ru:'Для сравнения длинных прилагательных используется more + adjective.',en:'Use more + adjective to compare longer adjectives.'}},
+  {q:{tg:'I enjoy ___ English films.',ru:'I enjoy ___ English films.',en:'I enjoy ___ English films.'},o:{tg:['watch','watching','to watching'],ru:['watch','watching','to watching'],en:['watch','watching','to watching']},a:1,why:{tg:'Пас аз enjoy феъли gerund (-ing) меояд.',ru:'После enjoy используется герундий (-ing).',en:'Enjoy is followed by a gerund (-ing form).'}},
+  {q:{tg:'There are ___ students in the classroom.',ru:'There are ___ students in the classroom.',en:'There are ___ students in the classroom.'},o:{tg:['much','many','any'],ru:['much','many','any'],en:['much','many','any']},a:1,why:{tg:'Many бо исмҳои ҳисобшавандаи ҷамъ истифода мешавад.',ru:'Many используется с исчисляемыми существительными во множественном числе.',en:'Many is used with plural countable nouns.'}},
+  {q:{tg:'She has already ___ her homework.',ru:'She has already ___ her homework.',en:'She has already ___ her homework.'},o:{tg:['finish','finished','finishing'],ru:['finish','finished','finishing'],en:['finish','finished','finishing']},a:1,why:{tg:'Present Perfect: has + V3; finished шакли сеюми finish аст.',ru:'Present Perfect: has + V3; finished — третья форма finish.',en:'Present Perfect uses has + past participle: finished.'}},
+  {q:{tg:'He has been waiting ___ two hours.',ru:'He has been waiting ___ two hours.',en:'He has been waiting ___ two hours.'},o:{tg:['since','for','during'],ru:['since','for','during'],en:['since','for','during']},a:1,why:{tg:'For бо давомнокии вақт истифода мешавад: for two hours.',ru:'For используется с периодом времени: for two hours.',en:'Use for with a duration: for two hours.'}}
+ ],
+ B1:[
+  {q:{tg:'She ___ in London for five years.',ru:'She ___ in London for five years.',en:'She ___ in London for five years.'},o:{tg:['lives','has lived','is live'],ru:['lives','has lived','is live'],en:['lives','has lived','is live']},a:1,why:{tg:'Present Perfect давомнокиро то ҳозир нишон медиҳад.',ru:'Present Perfect показывает период до настоящего момента.',en:'Present Perfect can describe a situation continuing until now.'}},
+  {q:{tg:'The report ___ yesterday.',ru:'The report ___ yesterday.',en:'The report ___ yesterday.'},o:{tg:['was completed','completed','is completing'],ru:['was completed','completed','is completing'],en:['was completed','completed','is completing']},a:0,why:{tg:'Ин ҷумлаи Passive Voice дар Past Simple аст.',ru:'Это Passive Voice в Past Simple.',en:'This is the passive voice in the Past Simple.'}},
+  {q:{tg:'If I had more time, I ___ another language.',ru:'If I had more time, I ___ another language.',en:'If I had more time, I ___ another language.'},o:{tg:['learn','will learn','would learn'],ru:['learn','will learn','would learn'],en:['learn','will learn','would learn']},a:2,why:{tg:'Second Conditional: If + Past Simple, would + verb.',ru:'Second Conditional: If + Past Simple, would + verb.',en:'Second Conditional uses would + base verb in the result.'}},
+  {q:{tg:'He asked me where I ___.',ru:'He asked me where I ___.',en:'He asked me where I ___.'},o:{tg:['live','lived','am living'],ru:['live','lived','am living'],en:['live','lived','am living']},a:1,why:{tg:'Дар reported speech замон одатан як қадам ба гузашта мегузарад.',ru:'В косвенной речи время обычно сдвигается на шаг назад.',en:'Reported speech commonly shifts the tense back.'}},
+  {q:{tg:'I look forward to ___ from you.',ru:'I look forward to ___ from you.',en:'I look forward to ___ from you.'},o:{tg:['hear','hearing','heard'],ru:['hear','hearing','heard'],en:['hear','hearing','heard']},a:1,why:{tg:'Дар look forward to, калимаи to пешоянд аст; пас аз он gerund меояд.',ru:'В look forward to слово to является предлогом, поэтому далее используется герундий.',en:'In look forward to, to is a preposition and is followed by a gerund.'}},
+  {q:{tg:'By the time we arrived, the film ___.',ru:'By the time we arrived, the film ___.',en:'By the time we arrived, the film ___.'},o:{tg:['started','had started','has started'],ru:['started','had started','has started'],en:['started','had started','has started']},a:1,why:{tg:'Амали филм пеш аз омадани мо анҷом ёфта буд: Past Perfect.',ru:'Фильм начался до нашего прибытия: Past Perfect.',en:'The film started before we arrived, so use the Past Perfect.'}},
+  {q:{tg:'The woman ___ lives next door is a doctor.',ru:'The woman ___ lives next door is a doctor.',en:'The woman ___ lives next door is a doctor.'},o:{tg:['which','who','whose'],ru:['which','who','whose'],en:['which','who','whose']},a:1,why:{tg:'Who барои ишора ба одам истифода мешавад.',ru:'Who используется для обозначения человека.',en:'Who is used to refer to a person.'}},
+  {q:{tg:'Despite ___ tired, he finished the work.',ru:'Despite ___ tired, he finished the work.',en:'Despite ___ tired, he finished the work.'},o:{tg:['be','being','was'],ru:['be','being','was'],en:['be','being','was']},a:1,why:{tg:'Пас аз despite исм ё gerund меояд: being tired.',ru:'После despite используется существительное или герундий: being tired.',en:'Despite is followed by a noun or gerund: being tired.'}},
+  {q:{tg:'The emails ___ by the assistant yesterday.',ru:'The emails ___ by the assistant yesterday.',en:'The emails ___ by the assistant yesterday.'},o:{tg:['sent','were sent','have sent'],ru:['sent','were sent','have sent'],en:['sent','were sent','have sent']},a:1,why:{tg:'Ин Passive Voice дар Past Simple аст: were + V3.',ru:'Это Passive Voice в Past Simple: were + V3.',en:'This is the Past Simple passive: were + past participle.'}},
+  {q:{tg:'Unless you hurry, you ___ the bus.',ru:'Unless you hurry, you ___ the bus.',en:'Unless you hurry, you ___ the bus.'},o:{tg:['miss','will miss','would miss'],ru:['miss','will miss','would miss'],en:['miss','will miss','would miss']},a:1,why:{tg:'Unless маънои if not дорад; дар натиҷаи First Conditional will истифода мешавад.',ru:'Unless означает if not; в результате First Conditional используется will.',en:'Unless means if not; use will in the result clause of the first conditional.'}}
+ ],
+ B2:[
+  {q:{tg:'Hardly ___ the meeting started when the lights went out.',ru:'Hardly ___ the meeting started when the lights went out.',en:'Hardly ___ the meeting started when the lights went out.'},o:{tg:['had','has','did'],ru:['had','has','did'],en:['had','has','did']},a:0,why:{tg:'Пас аз Hardly дар аввали ҷумла inversion бо had меояд.',ru:'После Hardly в начале предложения используется инверсия с had.',en:'After introductory Hardly, use inversion with had.'}},
+  {q:{tg:'The proposal needs ___ before Friday.',ru:'The proposal needs ___ before Friday.',en:'The proposal needs ___ before Friday.'},o:{tg:['to revise','revising','revise'],ru:['to revise','revising','revise'],en:['to revise','revising','revise']},a:1,why:{tg:'Need + gerund метавонад маънои passive дошта бошад: needs revising.',ru:'Need + герундий может иметь пассивное значение: needs revising.',en:'Need + gerund can have a passive meaning: needs revising.'}},
+  {q:{tg:'Were the evidence stronger, the case ___ reopened.',ru:'Were the evidence stronger, the case ___ reopened.',en:'Were the evidence stronger, the case ___ reopened.'},o:{tg:['will be','would be','is'],ru:['will be','would be','is'],en:['will be','would be','is']},a:1,why:{tg:'Ин conditional-и расмии инверсионӣ аст; натиҷа бо would меояд.',ru:'Это формальная инверсия условного предложения; в результате используется would.',en:'This is a formal inverted conditional; the result clause uses would.'}},
+  {q:{tg:'She is believed ___ abroad.',ru:'She is believed ___ abroad.',en:'She is believed ___ abroad.'},o:{tg:['to live','living','live'],ru:['to live','living','live'],en:['to live','living','live']},a:0,why:{tg:'Сохтори reporting passive: is believed + to-infinitive.',ru:'Reporting passive: is believed + инфинитив с to.',en:'Reporting passive uses is believed + to-infinitive.'}},
+  {q:{tg:'Not only ___ she apologise, but she also offered to help.',ru:'Not only ___ she apologise, but she also offered to help.',en:'Not only ___ she apologise, but she also offered to help.'},o:{tg:['did','has','was'],ru:['did','has','was'],en:['did','has','was']},a:0,why:{tg:'Пас аз Not only дар аввали ҷумла inversion истифода мешавад: did + subject + verb.',ru:'После Not only в начале предложения используется инверсия: did + subject + verb.',en:'Introductory Not only requires inversion: did + subject + base verb.'}},
+  {q:{tg:'If I had taken the earlier train, I ___ on time now.',ru:'If I had taken the earlier train, I ___ on time now.',en:'If I had taken the earlier train, I ___ on time now.'},o:{tg:['would be','will be','would have been'],ru:['would be','will be','would have been'],en:['would be','will be','would have been']},a:0,why:{tg:'Mixed Conditional: шарти гузашта, натиҷаи ҳозира.',ru:'Mixed Conditional: условие в прошлом, результат в настоящем.',en:'This is a mixed conditional: a past condition with a present result.'}},
+  {q:{tg:'The new policy is intended to ___ efficiency.',ru:'The new policy is intended to ___ efficiency.',en:'The new policy is intended to ___ efficiency.'},o:{tg:['enhance','enlarge','heighten'],ru:['enhance','enlarge','heighten'],en:['enhance','enlarge','heighten']},a:0,why:{tg:'Enhance efficiency — ҳаммаънои табиии баланд бардоштани самаранокӣ аст.',ru:'Enhance efficiency — естественное сочетание со значением повысить эффективность.',en:'Enhance efficiency is the natural collocation.'}},
+  {q:{tg:'Rarely ___ such a convincing argument.',ru:'Rarely ___ such a convincing argument.',en:'Rarely ___ such a convincing argument.'},o:{tg:['I have heard','have I heard','I heard'],ru:['I have heard','have I heard','I heard'],en:['I have heard','have I heard','I heard']},a:1,why:{tg:'Пас аз Rarely дар аввали ҷумла inversion истифода мешавад.',ru:'После Rarely в начале предложения используется инверсия.',en:'Rarely at the beginning of a sentence requires subject-auxiliary inversion.'}},
+  {q:{tg:'Had it not been for your advice, I ___ the mistake.',ru:'Had it not been for your advice, I ___ the mistake.',en:'Had it not been for your advice, I ___ the mistake.'},o:{tg:['would make','would have made','will make'],ru:['would make','would have made','will make'],en:['would make','would have made','will make']},a:1,why:{tg:'Had it not been for шакли инверсионии Third Conditional аст; натиҷа would have + V3 мешавад.',ru:'Had it not been for — инверсия Third Conditional; результат: would have + V3.',en:'Had it not been for is an inverted third conditional; use would have + past participle.'}},
+  {q:{tg:'The findings, ___ were published yesterday, attracted attention.',ru:'The findings, ___ were published yesterday, attracted attention.',en:'The findings, ___ were published yesterday, attracted attention.'},o:{tg:['that','which','what'],ru:['that','which','what'],en:['that','which','what']},a:1,why:{tg:'Дар ҷумлаи шарҳии ғайримаҳдуд (бо вергул) барои ашё which истифода мешавад.',ru:'В придаточном определительном с запятыми для предметов используется which.',en:'Use which in a non-defining relative clause set off by commas.'}}
+ ]
+};
+function showQuiz(){
+ if(!chosenLevel){setContent(t('quiz'),`<p>${current==='tg'?'Аввал сатҳи худро интихоб кун: A1, A2, B1 ё B2.':current==='ru'?'Сначала выбери уровень: A1, A2, B1 или B2.':'Choose your level first: A1, A2, B1 or B2.'}</p><button class="primary" onclick="document.querySelector('.level-box').scrollIntoView({behavior:'smooth'})">${current==='tg'?'Интихоби сатҳ':current==='ru'?'Выбрать уровень':'Choose level'}</button>`);return;}
+ quizBank=levelQuizBanks[chosenLevel];quizIndex=0;quizScore=0;renderQuiz()
+}
+function renderQuiz(){quizAnswered=false;const q=quizBank[quizIndex];setContent(t('quiz'),`<p class="muted">${chosenLevel} · ${quizIndex+1} / ${quizBank.length} · ${current==='tg'?'Холҳо':current==='ru'?'Баллы':'Score'}: ${quizScore}</p><p class="question">${q.q[current]}</p>${q.o[current].map((x,i)=>`<button class="answer" id="qa${i}" onclick="answerQuiz(${i})">${x}</button>`).join('')}<div id="feedback" class="feedback"></div><div id="quizNext"></div>`)}
+function answerQuiz(i){if(quizAnswered)return;quizAnswered=true;const q=quizBank[quizIndex],ok=i===q.a;if(ok)quizScore++;document.querySelectorAll('.answer').forEach((b,n)=>{b.disabled=true;if(n===q.a)b.style.borderColor='#16845b'});const f=document.getElementById('feedback');f.textContent=(ok?t('correct')+' ':(current==='tg'?'Ҷавоб нодуруст аст. ':current==='ru'?'Ответ неверный. ':'Incorrect answer. '))+q.why[current];f.style.color=ok?'#16845b':'#b54747';document.getElementById('quizNext').innerHTML=`<button class="primary" onclick="nextQuiz()">${quizIndex===quizBank.length-1?(current==='tg'?'Натиҷа':current==='ru'?'Результат':'Result'):(current==='tg'?'Саволи навбатӣ':current==='ru'?'Следующий вопрос':'Next question')}</button>`}
+function nextQuiz(){if(quizIndex<quizBank.length-1){quizIndex++;renderQuiz()}else{recordStudyDay();quizHistory.push({level:chosenLevel,score:quizScore,total:quizBank.length,date:new Date().toLocaleDateString()});if(quizHistory.length>20)quizHistory=quizHistory.slice(-20);localStorage.setItem('eeQuizHistory',JSON.stringify(quizHistory));awardXP(10+quizScore*10,'quiz');setContent(t('quiz'),`<h3>${current==='tg'?'Тест анҷом ёфт!':current==='ru'?'Тест завершён!':'Quiz completed!'}</h3><p class=\"question\">${quizScore} / ${quizBank.length}</p><p>${current==='tg'?'Офарин! Машқро идома деҳ.':current==='ru'?'Молодец! Продолжай практиковаться.':'Well done! Keep practising.'}</p><button class=\"primary\" onclick=\"showQuiz()\">${current==='tg'?'Аз нав оғоз кун':current==='ru'?'Начать снова':'Try again'}</button>`);}}
+function downloadProgressBackup(){
+ const backup={app:'Easy English',version:24,xp:eeXP,nickname:eeNickname,englishLevel:localStorage.getItem('eeEnglishLevel')||'',activityDays:JSON.parse(localStorage.getItem('eeActivityDays')||'[]'),createdAt:new Date().toISOString(),learnedWords:JSON.parse(localStorage.getItem('eeLearnedWords')||'[]'),quizHistory:JSON.parse(localStorage.getItem('eeQuizHistory')||'[]')};
+ const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='easy-english-progress-backup.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+function restoreProgressBackup(input){
+ const file=input.files&&input.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{try{
+  const data=JSON.parse(reader.result);
+  if(data.app!=='Easy English'||!Array.isArray(data.learnedWords)||!Array.isArray(data.quizHistory))throw new Error('format');
+  if(!data.quizHistory.every(x=>x&&Number.isFinite(x.score)&&Number.isFinite(x.total)&&typeof x.date==='string'))throw new Error('history');
+  if(!confirm(current==='tg'?'Маълумоти ҳозира бо нусхаи интихобшуда иваз шавад?':current==='ru'?'Заменить текущие данные выбранной резервной копией?':'Replace current data with the selected backup?'))return;
+  localStorage.setItem('eeLearnedWords',JSON.stringify(data.learnedWords));
+  if(['A1','A2','B1','B2'].includes(data.englishLevel)){chosenLevel=data.englishLevel;localStorage.setItem('eeEnglishLevel',chosenLevel);}
+  localStorage.setItem('eeQuizHistory',JSON.stringify(data.quizHistory));
+   if(Number.isFinite(data.xp)){eeXP=Math.max(0,data.xp);localStorage.setItem('eeXP',String(eeXP));}
+   if(typeof data.nickname==='string'){eeNickname=data.nickname.slice(0,24);localStorage.setItem('eeNickname',eeNickname);}
+  activityDays=Array.isArray(data.activityDays)?data.activityDays.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)):[];
+  localStorage.setItem('eeActivityDays',JSON.stringify(activityDays));
+  quizHistory=data.quizHistory;
+  alert(current==='tg'?'Нусха барқарор шуд.':current==='ru'?'Резервная копия восстановлена.':'Backup restored.');showProgress();
+ }catch(e){alert(current==='tg'?'Ин файли эҳтиётии дурусти Easy English нест.':current==='ru'?'Это неверный файл резервной копии Easy English.':'This is not a valid Easy English backup file.');}finally{input.value='';}};
+ reader.readAsText(file);
+}
+function showProgress(){const levelLabel=current==='tg'?'Сатҳи интихобшуда':current==='ru'?'Выбранный уровень':'Selected level';const learned=JSON.parse(localStorage.getItem('eeLearnedWords')||'[]');const bestEntry=quizHistory.length?quizHistory.reduce((a,b)=>b.score/b.total>a.score/a.total?b:a):null;const best=bestEntry?`${bestEntry.score}/${bestEntry.total}`:0;const label=current==='tg'?['Калимаҳои омӯхташуда','Тестҳои анҷомшуда','Беҳтарин хол','Ҳоло натиҷаи тест нест','Нусхаи эҳтиётӣ сохтан','Барқарор кардани нусха']:current==='ru'?['Выученные слова','Пройденные тесты','Лучший результат','Пока нет результатов тестов','Создать резервную копию','Восстановить копию']:['Words learned','Quizzes completed','Best score','No quiz results yet','Create backup','Restore backup'];const streak=studyStreak();const streakLabel=current==='tg'?'Рӯзҳои пайдарпайи омӯзиш':current==='ru'?'Дней обучения подряд':'Study streak';const history=quizHistory.slice().reverse().map(x=>`<li>${x.date} · ${x.level||'—'}: ${x.score}/${x.total}</li>`).join('');setContent(t('progressTitle'),`<div class="game-stat"><b>🏆 ${current==='tg'?'XP: ':current==='ru'?'XP: ':'XP: '}${eeXP}</b> · ${learnerRank().name[current]} <button class="soft" onclick="showRewards()">${current==='tg'?'Медалҳо ва рейтинг':current==='ru'?'Медали и рейтинг':'Badges & ranking'}</button></div><p>${levelLabel}: <b>${chosenLevel|| (current==='tg'?'Интихоб нашудааст':current==='ru'?'Не выбран':'Not selected')}</b> <button class=\"soft\" onclick=\"document.querySelector('.level-box').scrollIntoView({behavior:'smooth'});\">${current==='tg'?'Тағйир додан':current==='ru'?'Изменить':'Change'}</button></p><p>${label[0]}: <b>${learned.length}</b></p><p>${label[1]}: <b>${quizHistory.length}</b></p><p>${label[2]}: <b>${best}</b></p><p>🔥 ${streakLabel}: <b>${streak}</b></p><p class=\"muted\">${current==='tg'?'Барои зиёд кардани ин рақам ҳар рӯз як калима омӯз ё тест гузар.':current==='ru'?'Чтобы увеличить число, учи слово или проходи тест каждый день.':'Learn a word or complete a quiz each day to build your streak.'}</p><h3>${current==='tg'?'Таърихи тестҳо':current==='ru'?'История тестов':'Quiz history'}</h3>${history?`<ul>${history}</ul>`:`<p>${label[3]}</p>`}<div class="actions"><button class="primary" onclick="downloadProgressBackup()">⬇️ ${label[4]}</button></div><div class="actions"><label class="soft" for="backupFile">📂 ${label[5]}</label><input id="backupFile" type="file" accept=".json,application/json" onchange="restoreProgressBackup(this)"></div><p class="muted">${current==='tg'?'Барқароркунӣ маълумоти ҳозираро иваз мекунад. Пеш аз он нусхаи нав гир.':'Restoring replaces current progress. Create a backup first.'}</p>`)}
+const dailyPhrases=[
+ {en:'Could you help me, please?',tg:'Метавонед ба ман кӯмак кунед, лутфан?',ru:'Не могли бы вы мне помочь, пожалуйста?'},
+ {en:'I do not understand.',tg:'Ман намефаҳмам.',ru:'Я не понимаю.'},
+ {en:'Could you repeat that?',tg:'Метавонед инро такрор кунед?',ru:'Не могли бы вы повторить?'},
+ {en:'What does this word mean?',tg:'Ин калима чӣ маъно дорад?',ru:'Что означает это слово?'},
+ {en:'How do you spell it?',tg:'Инро чӣ тавр ҳарф ба ҳарф менависанд?',ru:'Как это пишется по буквам?'},
+ {en:'I am learning English.',tg:'Ман забони англисиро меомӯзам.',ru:'Я изучаю английский язык.'},
+ {en:'Please speak more slowly.',tg:'Лутфан, каме оҳистатар гап занед.',ru:'Пожалуйста, говорите немного медленнее.'},
+ {en:'Thank you for your help.',tg:'Барои кӯмакатон ташаккур.',ru:'Спасибо за вашу помощь.'}
+];
+const everydayPhrases = [{"en": "What's up?", "tg": "Чӣ хабар?", "ru": "Как дела?"}, {"en": "Not much. You?", "tg": "Чизи нав нест. Ту чӣ?", "ru": "Ничего особенного. А ты?"}, {"en": "Sounds good.", "tg": "Хуб садо медиҳад.", "ru": "Звучит отлично."}, {"en": "Works for me.", "tg": "Барои ман мувофиқ аст.", "ru": "Мне подходит."}, {"en": "I'm down.", "tg": "Ман розӣ ҳастам.", "ru": "Я за."}, {"en": "I'm in.", "tg": "Ман ҳамроҳ мешавам.", "ru": "Я в деле."}, {"en": "I'm good.", "tg": "Ман хубам.", "ru": "У меня всё хорошо."}, {"en": "My bad.", "tg": "Айби ман.", "ru": "Моя ошибка."}, {"en": "No worries.", "tg": "Ҳеҷ гап не.", "ru": "Не переживай."}, {"en": "You're good.", "tg": "Ҳамааш хуб аст.", "ru": "Всё в порядке."}, {"en": "For sure.", "tg": "Албатта.", "ru": "Точно."}, {"en": "Let's do it.", "tg": "Биё, иҷро кунем.", "ru": "Давай сделаем это."}, {"en": "Hold on.", "tg": "Каме ист.", "ru": "Подожди."}, {"en": "Hang on.", "tg": "Як лаҳза ист.", "ru": "Секунду."}, {"en": "I'm on it.", "tg": "Ман машғулам, иҷро мекунам.", "ru": "Уже занимаюсь этим."}, {"en": "I'll figure it out.", "tg": "Худам роҳи ҳалро меёбам.", "ru": "Я разберусь."}, {"en": "I'll let you know.", "tg": "Ба ту хабар медиҳам.", "ru": "Я дам тебе знать."}, {"en": "I appreciate it.", "tg": "Ман инро қадр мекунам.", "ru": "Я ценю это."}, {"en": "Take your time.", "tg": "Шитоб накун.", "ru": "Не торопись."}, {"en": "I've gotta go.", "tg": "Ман бояд равам.", "ru": "Мне нужно идти."}, {"en": "I'm heading out.", "tg": "Ман рафтанӣ ҳастам.", "ru": "Я ухожу."}, {"en": "I'm on my way.", "tg": "Ман дар роҳ ҳастам.", "ru": "Я уже в пути."}, {"en": "Let me see.", "tg": "Биё бинам.", "ru": "Дай посмотреть."}, {"en": "Let me know.", "tg": "Ба ман хабар деҳ.", "ru": "Дай знать."}, {"en": "Sounds about right.", "tg": "Ба ҳақиқат монанд аст.", "ru": "Похоже на правду."}, {"en": "Don't worry about it.", "tg": "Дар ин бора хавотир нашав.", "ru": "Не переживай об этом."}, {"en": "Exactly.", "tg": "Маҳз ҳамин тавр.", "ru": "Именно так."}, {"en": "What's the catch?", "tg": "Дар ин ҷо чӣ ҳила ҳаст?", "ru": "В чём подвох?"}, {"en": "Good to know.", "tg": "Донистани ин хуб аст.", "ru": "Полезно знать."}, {"en": "I knew it.", "tg": "Ман инро медонистам.", "ru": "Я так и знал(а)."}, {"en": "I'm kind of in a rush.", "tg": "Ман каме шитоб дорам.", "ru": "Я немного спешу."}, {"en": "I'm starving.", "tg": "Ман хеле гуруснаам.", "ru": "Я очень голоден/голодна."}, {"en": "You scared me.", "tg": "Ту маро тарсондӣ.", "ru": "Ты меня напугал(а)."}, {"en": "Totally.", "tg": "Комилан.", "ru": "Полностью."}, {"en": "Absolutely.", "tg": "Албатта, бешубҳа.", "ru": "Абсолютно."}, {"en": "No doubt.", "tg": "Шубҳае нест.", "ru": "Без сомнений."}, {"en": "I'm down for that.", "tg": "Ман тарафдори ин ҳастам.", "ru": "Я за это."}, {"en": "Let's call it a day.", "tg": "Барои имрӯз бас аст.", "ru": "На сегодня хватит."}, {"en": "I'll take care of it.", "tg": "Ман ин корро ба ӯҳда мегирам.", "ru": "Я этим займусь."}, {"en": "It is what it is.", "tg": "Ҳолат ҳамин аст.", "ru": "Что есть, то есть."}, {"en": "Fair enough.", "tg": "Хуб, қабул.", "ru": "Ладно, справедливо."}, {"en": "That makes sense.", "tg": "Ин мантиқӣ аст.", "ru": "В этом есть смысл."}, {"en": "I didn't catch that.", "tg": "Ман инро нафаҳмидам.", "ru": "Я не расслышал(а)."}, {"en": "You've got this.", "tg": "Ту аз уҳдааш мебароӣ.", "ru": "У тебя всё получится."}, {"en": "Let me think about it.", "tg": "Биё, дар ин бора фикр кунам.", "ru": "Дай подумать."}, {"en": "I'll get back to you.", "tg": "Баъдтар ҷавоб медиҳам.", "ru": "Я отвечу позже."}, {"en": "Keep me posted.", "tg": "Маро огоҳ нигоҳ дор.", "ru": "Держи меня в курсе."}, {"en": "That's the point.", "tg": "Мақсад ҳамин аст.", "ru": "В этом и суть."}, {"en": "What do you mean by that?", "tg": "Бо ин чӣ гуфтан мехоҳӣ?", "ru": "Что ты имеешь в виду?"}, {"en": "No problem.", "tg": "Мушкил нест.", "ru": "Без проблем."}, {"en": "I totally agree.", "tg": "Ман комилан розӣ ҳастам.", "ru": "Я полностью согласен/согласна."}, {"en": "I'm not convinced.", "tg": "Ман ҳанӯз боварӣ надорам.", "ru": "Я не убеждён(а)."}, {"en": "That's a good one.", "tg": "Ин шӯхии хуб буд.", "ru": "Хорошая шутка."}, {"en": "You're kidding, right?", "tg": "Ту шӯхӣ мекунӣ, ҳамин тавр?", "ru": "Ты шутишь, да?"}, {"en": "That's not the case.", "tg": "Гап дар ин нест.", "ru": "Дело не в этом."}, {"en": "I'll handle it.", "tg": "Ман худам ҳал мекунам.", "ru": "Я разберусь."}, {"en": "Give me a sec.", "tg": "Як сония вақт деҳ.", "ru": "Дай секунду."}, {"en": "I'm all ears.", "tg": "Ман бодиққат гӯш мекунам.", "ru": "Я внимательно слушаю."}, {"en": "Long story short...", "tg": "Хулоса...", "ru": "Если коротко..."}, {"en": "At the end of the day...", "tg": "Дар ниҳоят...", "ru": "В конечном итоге..."}, {"en": "That's the thing.", "tg": "Масъала маҳз ҳамин аст.", "ru": "Вот в чём дело."}, {"en": "It happens.", "tg": "Ин мешавад.", "ru": "Так бывает."}, {"en": "Good for you.", "tg": "Офарин ба ту.", "ru": "Рад(а) за тебя."}, {"en": "That works for me.", "tg": "Ин барои ман мувофиқ аст.", "ru": "Меня это устраивает."}, {"en": "I'll think it over.", "tg": "Ман инро хуб фикр мекунам.", "ru": "Я это обдумаю."}, {"en": "I'm not feeling well.", "tg": "Ман худро хуб ҳис намекунам.", "ru": "Я плохо себя чувствую."}, {"en": "I'm broke.", "tg": "Ҳоло пулам нест.", "ru": "У меня нет денег."}, {"en": "I'm just messing with you.", "tg": "Ман фақат шӯхӣ мекунам.", "ru": "Я просто шучу."}, {"en": "We'll see about that.", "tg": "Баъд мебинем.", "ru": "Посмотрим."}, {"en": "It's not a big deal.", "tg": "Ин мушкили калон нест.", "ru": "Ничего страшного."}, {"en": "You never know.", "tg": "Ҳеҷ кас намедонад.", "ru": "Кто его знает."}, {"en": "That's the plan.", "tg": "Нақша ҳамин аст.", "ru": "Таков план."}, {"en": "Sounds like a plan.", "tg": "Нақшаи хуб менамояд.", "ru": "Звучит как план."}, {"en": "I'm not sure I follow.", "tg": "Ман пурра нафаҳмидам.", "ru": "Я не совсем понимаю."}, {"en": "I messed up.", "tg": "Ман хато кардам.", "ru": "Я напортачил(а)."}, {"en": "That's on me.", "tg": "Ин айби ман аст.", "ru": "Это моя вина."}, {"en": "Don't push it.", "tg": "Аз ҳад нагузар.", "ru": "Не перегибай."}, {"en": "You went too far.", "tg": "Ту аз ҳад гузаштӣ.", "ru": "Ты зашёл/зашла слишком далеко."}, {"en": "That's impressive.", "tg": "Ин ҳайратовар аст.", "ru": "Это впечатляет."}, {"en": "I mean it.", "tg": "Ман ҷиддӣ мегӯям.", "ru": "Я серьёзно."}, {"en": "Just in case.", "tg": "Барои эҳтиёт.", "ru": "На всякий случай."}, {"en": "I'm just saying.", "tg": "Ман фақат ҳаминро мегӯям.", "ru": "Я просто говорю."}, {"en": "That's wild.", "tg": "Ин аҷиб аст.", "ru": "Это невероятно."}, {"en": "Are you sure about that?", "tg": "Ба ин боварӣ дорӣ?", "ru": "Ты уверен(а) в этом?"}, {"en": "I'm not buying it.", "tg": "Ман ба ин бовар намекунам.", "ru": "Я в это не верю."}, {"en": "I get the point.", "tg": "Ман маъниро фаҳмидам.", "ru": "Я понимаю суть."}, {"en": "It's up to you.", "tg": "Интихоб аз туст.", "ru": "Решать тебе."}, {"en": "As far as I know.", "tg": "То ҷое ки ман медонам.", "ru": "Насколько я знаю."}, {"en": "I'm not in the mood.", "tg": "Ҳавас надорам.", "ru": "У меня нет настроения."}, {"en": "Give it a try.", "tg": "Кӯшиш кун.", "ru": "Попробуй."}, {"en": "It's worth it.", "tg": "Ин арзанда аст.", "ru": "Оно того стоит."}, {"en": "I'm running late.", "tg": "Ман дер карда истодаам.", "ru": "Я опаздываю."}, {"en": "What a coincidence!", "tg": "Чӣ тасодуфи аҷиб!", "ru": "Вот это совпадение!"}, {"en": "I can't help it.", "tg": "Ман аз дастам намеояд.", "ru": "Ничего не могу с этим поделать."}, {"en": "Take it easy.", "tg": "Ором бош / хавотир нашав.", "ru": "Расслабься / не переживай."}, {"en": "You've got a point.", "tg": "Дар гапат ҳақиқат ҳаст.", "ru": "В этом ты прав(а)."}, {"en": "I'll keep that in mind.", "tg": "Инро дар хотир нигоҳ медорам.", "ru": "Я это учту."}, {"en": "No hard feelings.", "tg": "Кина нагир.", "ru": "Без обид."}, {"en": "It's a deal.", "tg": "Созиш кардем.", "ru": "Договорились."}, {"en": "See you soon.", "tg": "То боздид.", "ru": "До скорой встречи."}];
+const commonVerbs = [{"en": "be", "tg": "будан", "ru": "быть"}, {"en": "have", "tg": "доштан", "ru": "иметь"}, {"en": "do", "tg": "кардан", "ru": "делать"}, {"en": "say", "tg": "гуфтан", "ru": "говорить"}, {"en": "go", "tg": "рафтан", "ru": "идти"}, {"en": "get", "tg": "гирифтан", "ru": "получать"}, {"en": "make", "tg": "сохтан / кардан", "ru": "делать / создавать"}, {"en": "take", "tg": "гирифтан", "ru": "брать"}, {"en": "give", "tg": "додан", "ru": "давать"}, {"en": "know", "tg": "донистан", "ru": "знать"}, {"en": "think", "tg": "фикр кардан", "ru": "думать"}, {"en": "see", "tg": "дидан", "ru": "видеть"}, {"en": "come", "tg": "омадан", "ru": "приходить"}, {"en": "want", "tg": "хостан", "ru": "хотеть"}, {"en": "look", "tg": "нигоҳ кардан", "ru": "смотреть"}, {"en": "use", "tg": "истифода бурдан", "ru": "использовать"}, {"en": "find", "tg": "ёфтан", "ru": "находить"}, {"en": "tell", "tg": "нақл кардан / гуфтан", "ru": "рассказывать"}, {"en": "ask", "tg": "пурсидан", "ru": "спрашивать"}, {"en": "work", "tg": "кор кардан", "ru": "работать"}, {"en": "live", "tg": "зиндагӣ кардан", "ru": "жить"}, {"en": "love", "tg": "дӯст доштан", "ru": "любить"}, {"en": "help", "tg": "ёрӣ додан", "ru": "помогать"}, {"en": "need", "tg": "ниёз доштан", "ru": "нуждаться"}, {"en": "try", "tg": "кӯшиш кардан", "ru": "пробовать"}, {"en": "turn", "tg": "гардондан", "ru": "поворачивать"}, {"en": "become", "tg": "шудан", "ru": "становиться"}, {"en": "keep", "tg": "нигоҳ доштан", "ru": "держать / сохранять"}, {"en": "let", "tg": "иҷозат додан", "ru": "позволять"}, {"en": "begin", "tg": "оғоз кардан", "ru": "начинать"}, {"en": "stop", "tg": "қатъ кардан", "ru": "останавливать(ся)"}, {"en": "start", "tg": "сар кардан", "ru": "начинать"}, {"en": "show", "tg": "нишон додан", "ru": "показывать"}, {"en": "set", "tg": "гузоштан / танзим кардан", "ru": "устанавливать"}, {"en": "bring", "tg": "овардан", "ru": "приносить"}, {"en": "learn", "tg": "омӯхтан", "ru": "учить / узнавать"}, {"en": "pay", "tg": "пардохт кардан", "ru": "платить"}, {"en": "spend", "tg": "сарф кардан", "ru": "тратить"}, {"en": "call", "tg": "занг задан", "ru": "звонить"}, {"en": "write", "tg": "навиштан", "ru": "писать"}, {"en": "read", "tg": "хондан", "ru": "читать"}, {"en": "buy", "tg": "харидан", "ru": "покупать"}, {"en": "sell", "tg": "фурӯхтан", "ru": "продавать"}, {"en": "meet", "tg": "вохӯрдан", "ru": "встречать"}, {"en": "open", "tg": "кушодан", "ru": "открывать"}, {"en": "close", "tg": "пӯшидан", "ru": "закрывать"}, {"en": "happen", "tg": "рӯй додан", "ru": "случаться"}, {"en": "occur", "tg": "рух додан", "ru": "происходить"}, {"en": "question", "tg": "савол додан", "ru": "спрашивать"}, {"en": "answer", "tg": "ҷавоб додан", "ru": "отвечать"}, {"en": "believe", "tg": "бовар кардан", "ru": "верить"}, {"en": "choose", "tg": "интихоб кардан", "ru": "выбирать"}, {"en": "decide", "tg": "қарор қабул кардан", "ru": "решать"}, {"en": "remember", "tg": "ба ёд овардан", "ru": "помнить"}, {"en": "forget", "tg": "фаромӯш кардан", "ru": "забывать"}, {"en": "feel", "tg": "ҳис кардан", "ru": "чувствовать"}, {"en": "like", "tg": "писандидан", "ru": "нравиться"}, {"en": "prefer", "tg": "афзал донистан", "ru": "предпочитать"}, {"en": "enjoy", "tg": "лаззат бурдан", "ru": "наслаждаться"}, {"en": "play", "tg": "бозӣ кардан", "ru": "играть"}, {"en": "study", "tg": "таҳсил кардан", "ru": "изучать"}, {"en": "teach", "tg": "таълим додан", "ru": "учить / преподавать"}, {"en": "wait", "tg": "интизор шудан", "ru": "ждать"}, {"en": "include", "tg": "дар бар гирифтан", "ru": "включать"}, {"en": "follow", "tg": "пайравӣ кардан", "ru": "следовать"}, {"en": "avoid", "tg": "дурӣ ҷустан", "ru": "избегать"}, {"en": "allow", "tg": "иҷозат додан", "ru": "разрешать"}, {"en": "accept", "tg": "қабул кардан", "ru": "принимать"}, {"en": "refuse", "tg": "рад кардан", "ru": "отказываться"}, {"en": "explain", "tg": "фаҳмондан", "ru": "объяснять"}, {"en": "grow", "tg": "калон шудан / парвариш кардан", "ru": "расти"}, {"en": "build", "tg": "сохтан", "ru": "строить"}, {"en": "create", "tg": "эҷод кардан", "ru": "создавать"}, {"en": "dream", "tg": "орзу кардан", "ru": "мечтать"}, {"en": "drive", "tg": "рондан", "ru": "водить машину"}, {"en": "travel", "tg": "сафар кардан", "ru": "путешествовать"}, {"en": "arrive", "tg": "расидан", "ru": "прибывать"}, {"en": "leave", "tg": "рафтан / тарк кардан", "ru": "уходить"}, {"en": "return", "tg": "баргаштан", "ru": "возвращаться"}, {"en": "improve", "tg": "беҳтар кардан", "ru": "улучшать"}];
+
+let libraryMode='phrases';
+function showEverydayLibrary(){libraryMode='phrases';renderEverydayLibrary();}
+function renderEverydayLibrary(){
+ const isP=libraryMode==='phrases',items=isP?everydayPhrases:commonVerbs;
+ const heading=current==='tg'?'Everyday English — омӯзиши ибораҳо ва феълҳо':current==='ru'?'Everyday English — фразы и глаголы':'Everyday English — phrases and verbs';
+ const tab1=current==='tg'?'100 ибораи ҳаррӯза':current==='ru'?'100 повседневных фраз':'100 everyday phrases';
+ const tab2=current==='tg'?'80 феъли муҳим':current==='ru'?'80 важных глаголов':'80 common verbs';
+ const searchLabel=current==='tg'?'Ҷустуҷӯ...':current==='ru'?'Поиск...':'Search...';
+ const tr=current==='tg'?'tg':current==='ru'?'ru':'en';
+ setContent(heading,`<div class="library-tabs"><button class="${isP?'primary':'soft'}" onclick="libraryMode='phrases';renderEverydayLibrary()">${tab1}</button><button class="${!isP?'primary':'soft'}" onclick="libraryMode='verbs';renderEverydayLibrary()">${tab2}</button></div><input id="librarySearch" placeholder="${searchLabel}" oninput="filterEverydayLibrary()" style="width:100%;padding:12px;border:1px solid #dce4f0;border-radius:12px"><div id="libraryList"></div><p class="muted">${isP?'100':'80'} / ${items.length}</p>`);
+ renderLibraryItems(items);
+}
+function renderLibraryItems(items){const box=document.getElementById('libraryList');if(!box)return;box.innerHTML=items.map((x,i)=>`<div class="library-item"><b>${i+1}. ${x.en}</b><small>🇹🇯 ${x.tg}<br>🇷🇺 ${x.ru}</small><button class="soft" type="button" onclick="speakEnglish(decodeURIComponent(this.dataset.say))" data-say="${encodeURIComponent(x.en)}">🔊 ${current==='tg'?'Гӯш кардани талаффуз':current==='ru'?'Слушать произношение':'Listen to pronunciation'}</button></div>`).join('');}
+function filterEverydayLibrary(){const q=(document.getElementById('librarySearch')?.value||'').toLowerCase();const items=(libraryMode==='phrases'?everydayPhrases:commonVerbs).filter(x=>[x.en,x.tg,x.ru].some(v=>v.toLowerCase().includes(q)));renderLibraryItems(items);}
+
+let phraseIndex=0;
+function showPhrase(){const p=dailyPhrases[phraseIndex%dailyPhrases.length];const tr=current==='tg'?p.tg:current==='ru'?p.ru:p.en;setContent(t('phrases'),`<div class="word">${p.en}</div><p class="translation">${tr}</p><div class="actions"><button class="soft" onclick="speakEnglish(dailyPhrases[phraseIndex%dailyPhrases.length].en)">🔊 ${t('listen')}</button><button class="primary" onclick="phraseIndex=(phraseIndex+1)%dailyPhrases.length;showPhrase()">${current==='tg'?'Ибораи нав':current==='ru'?'Следующая фраза':'Next phrase'}</button></div><p class="muted">${phraseIndex+1} / ${dailyPhrases.length}</p>`)}
+function showPronunciation(){
+ const items=[{en:'Good morning.',tg:'Субҳ ба хайр.',ru:'Доброе утро.'},{en:'How are you?',tg:'Шумо чӣ хелед?',ru:'Как дела?'},{en:'Nice to meet you.',tg:'Аз шиносоӣ бо шумо шодам.',ru:'Приятно познакомиться.'}];
+ const title=current==='tg'?'Машқи талаффуз':current==='ru'?'Практика произношения':'Pronunciation practice';
+ const hint=current==='tg'?'Ибораро гӯш кун ва бо овози баланд такрор намо.':current==='ru'?'Прослушай фразу и повтори вслух.':'Listen to each phrase and repeat aloud.';
+ setContent(title,`<p>${hint}</p><button class="soft" onclick="speechDiagnostics()">🔧 Санҷидани системаи овоз</button>${items.map((x,i)=>`<div class="panel"><b>${x.en}</b><p>${current==='tg'?x.tg:current==='ru'?x.ru:x.en}</p><button class="soft" onclick="speakEnglish(decodeURIComponent(this.dataset.say))" data-say="${encodeURIComponent(x.en)}">🔊 Listen</button></div>`).join('')}`);
+}
+let gameRound=0,gameScore=0;
+function showGame(){gameRound=0;gameScore=0;renderGame();}
+function renderGame(){
+ const pool=[{en:'Apple',tg:'Себ',ru:'Яблоко'},{en:'Book',tg:'Китоб',ru:'Книга'},{en:'Water',tg:'Об',ru:'Вода'},{en:'Friend',tg:'Дӯст',ru:'Друг'},{en:'School',tg:'Мактаб',ru:'Школа'}];
+ if(gameRound>=5){recordStudyDay();setContent('Games',`<h3>${current==='tg'?'Бозӣ анҷом ёфт!':current==='ru'?'Игра завершена!':'Game complete!'}</h3><p class="question">${current==='tg'?'Холи ту':current==='ru'?'Твой результат':'Your score'}: ${gameScore}/5</p><button class="primary" onclick="showGame()">${current==='tg'?'Боз як бор':current==='ru'?'Играть снова':'Play again'}</button>`);return;}
+ const item=pool[(gameRound*2+1)%pool.length],key=current==='tg'?'tg':current==='ru'?'ru':'en';
+ const wrong=pool.filter(x=>x!==item).slice((gameRound)%3,(gameRound)%3+2);const choices=[item,...wrong].sort((a,b)=>a.en.localeCompare(b.en));
+ setContent('Games',`<p>${current==='tg'?'Маънои ин калимаро интихоб кун:':current==='ru'?'Выбери перевод слова:':'Choose the meaning:'}</p><div class="word">${item.en}</div>${choices.map(x=>`<button class="answer" onclick="answerGame('${x.en}','${item.en}')">${x[key]}</button>`).join('')}<p>${gameRound+1}/5 · ${current==='tg'?'Хол':current==='ru'?'Счёт':'Score'}: ${gameScore}</p><div id="gameFeedback" class="feedback"></div>`);
+}
+function answerGame(choice,correct){if(choice===correct){gameScore++;awardXP(5,"game");}gameRound++;renderGame();}
+function showAbout(){setContent(t('aboutTitle'),`<p>${t('about')}</p>`)}
+function showTeacher(){
+ const welcome=current==='tg'?'Салом! Ман Miss Easy. Биё англисиро якҷоя машқ мекунем.':current==='ru'?'Привет! Я Miss Easy. Давай вместе практиковать английский.':'Hello! I am Miss Easy. Let’s practise English together.';
+ const topic=current==='tg'?'Мавзӯъ: Daily routine — реҷаи ҳаррӯза':current==='ru'?'Тема: Daily routine — распорядок дня':'Topic: Daily routine';
+ const placeholder=t('teacherPlaceholder');
+ setContent(t('teacher'),`<p><b>👩‍🏫 Miss Easy</b></p><div id="teacherChat" class="translation" style="background:#f3f6fb;padding:13px;border-radius:13px;min-height:95px">${welcome}<p class="muted">${t('teacherDemo')}</p></div><p class="muted">${t('teacherPrompt')}</p><div class="actions"><button class="soft" onclick="teacherQuick('Tell me about your day.')">Daily routine</button><button class="soft" onclick="teacherQuick('I want to practise Present Simple.')">Present Simple</button></div><form onsubmit="sendTeacherMessage(event)"><input id="teacherInput" placeholder="${placeholder}" style="width:100%;border:1px solid #dce4f0;margin:8px 0;padding:13px;border-radius:12px"/><button class="primary" type="submit">${t('teacherSend')}</button></form>`);
+}
+let teacherTurns=[];
+function teacherQuick(text){const input=document.getElementById('teacherInput');if(input){input.value=text;sendTeacherMessage({preventDefault(){}});}}
+function teacherAdd(role,text){const chat=document.getElementById('teacherChat');if(!chat)return;const p=document.createElement('p');const b=document.createElement('b');b.textContent=role+': ';p.appendChild(b);p.appendChild(document.createTextNode(text));chat.appendChild(p);chat.scrollTop=chat.scrollHeight;}
+function teacherReply(msg){
+ const m=msg.toLowerCase().trim();
+ const tg=current==='tg',ru=current==='ru';
+ const say=(a,b,c)=>tg?a:ru?b:c;
+ const examples={
+  'present simple':say('Present Simple барои одат ва ҳақиқат истифода мешавад. Сохтор: I/you/we/they + V1; he/she/it + V-s. Мисол: She works every day.','Present Simple используется для привычек и фактов. Схема: I/you/we/they + V1; he/she/it + V-s. Пример: She works every day.','Present Simple describes habits and facts. Form: I/you/we/they + base verb; he/she/it + verb-s. Example: She works every day.'),
+  'present continuous':say('Present Continuous барои амале, ки ҳоло рӯй медиҳад: am/is/are + verb-ing. Мисол: I am studying now.','Present Continuous описывает действие сейчас: am/is/are + verb-ing. Пример: I am studying now.','Present Continuous describes an action happening now: am/is/are + verb-ing. Example: I am studying now.'),
+  'past simple':say('Past Simple барои амали анҷомёфта дар гузашта аст. Феълҳои мунтазам +ed мегиранд. Мисол: I visited my friend yesterday.','Past Simple — завершённое действие в прошлом. Правильные глаголы получают -ed. Пример: I visited my friend yesterday.','Past Simple describes a completed past action. Regular verbs take -ed. Example: I visited my friend yesterday.'),
+  'past perfect':say('Past Perfect амале аст, ки пеш аз амали дигари гузашта анҷом ёфта буд. Сохтор: had + V3. Мисол: I had eaten before he arrived.','Past Perfect обозначает действие, завершившееся до другого действия в прошлом. Схема: had + V3. Пример: I had eaten before he arrived.','Past Perfect describes an action completed before another past action. Form: had + past participle. Example: I had eaten before he arrived.'),
+  'future simple':say('Future Simple барои оянда истифода мешавад. Сохтор: will + V1. Мисол: I will call you tomorrow.','Future Simple используется для будущего. Схема: will + V1. Пример: I will call you tomorrow.','Future Simple is used for the future. Form: will + base verb. Example: I will call you tomorrow.')
+ };
+ for(const key of Object.keys(examples))if(m.includes(key))return examples[key];
+ if(/\b(hello|hi|hey|салом|привет|здравствуйте)\b/.test(m))return say('Салом! Хуш омадӣ. Имрӯз мехоҳӣ грамматика омӯзӣ, луғат зиёд кунӣ ё суҳбат кунӣ?','Привет! Рада тебя видеть. Сегодня хочешь изучать грамматику, расширять словарный запас или беседовать?','Hello! Welcome. Would you like to study grammar, build vocabulary, or have a conversation today?');
+ if(/\b(thank you|thanks|ташаккур|спасибо)\b/.test(m))return say('Марҳамат! Акнун як ҷумлаи нав бо забони англисӣ бисоз.','Пожалуйста! Теперь составь новое предложение на английском.','You’re welcome! Now make a new sentence in English.');
+ if(/\b(what is|what does|meaning of|translate|чи маъно|тарҷума|что значит|перевод)\b/.test(m))return say('Калима ё ибораи англисиро пурра навис, ман маъно ва як мисол меорам.','Напиши английское слово или выражение полностью, и я объясню значение и приведу пример.','Please write the English word or phrase, and I’ll explain its meaning and give an example.');
+ if(/\b(correct|ислоҳ|проверь|check my|is this correct)\b/.test(m))return say('Ҷумлаатро фирист. Ман шакли дуруст ва сабаби ислоҳро мефаҳмонам.','Пришли своё предложение. Я исправлю его и объясню почему.','Send your sentence. I’ll correct it and explain the change.');
+ if(/\b(my name is|i am |i'm |i live|i like|i have|i study|i go|i want)\b/.test(m)){
+  let correction='';
+  if(/\bi am agree\b/.test(m))correction=say('Ислоҳ: “I agree.” На “I am agree”, зеро agree феъл аст.','Исправление: “I agree”, не “I am agree”, потому что agree — глагол.','Correction: “I agree,” not “I am agree,” because agree is a verb.');
+  else if(/\bshe go\b/.test(m))correction=say('Ислоҳ: “She goes”. Бо he/she/it дар Present Simple ба феъл -s ё -es илова мешавад.','Исправление: “She goes”. С he/she/it в Present Simple добавляется -s или -es.','Correction: “She goes.” Add -s or -es with he/she/it in the Present Simple.');
+  else if(/\bhe go\b/.test(m))correction=say('Ислоҳ: “He goes”. Бо he/she/it дар Present Simple ба феъл -s ё -es илова мешавад.','Исправление: “He goes”. С he/she/it в Present Simple добавляется -s или -es.','Correction: “He goes.” Add -s or -es with he/she/it in the Present Simple.');
+  else correction=say('Ҷумлаи хуб! Кӯшиш кун як ҷумлаи дигар илова кунӣ: “because…” ё “and…”.','Хорошее предложение! Попробуй добавить ещё одну мысль с “because…” или “and…”.','Nice sentence! Try adding another idea with “because…” or “and…”.');
+  return correction;
+ }
+ if(m.endsWith('?'))return say('Саволи хуб! Метавонӣ мавзӯъро каме мушаххастар кунӣ? Ман метавонам онро бо мисолҳои англисӣ шарҳ диҳам.','Хороший вопрос! Можешь немного уточнить тему? Я объясню её на примерах английского.','Good question! Could you make the topic a little more specific? I can explain it with English examples.');
+ const prompts=[say('Кӯшиши хуб! Ин фикрро бо як ҷумлаи англисӣ баён кун.','Хорошая попытка! Вырази эту мысль одним английским предложением.','Good effort! Try expressing that idea in one English sentence.'),say('Биё як қадам пеш равем: дар бораи имрӯзат се ҷумла навис.','Давай сделаем следующий шаг: напиши три предложения о своём сегодняшнем дне.','Let’s take the next step: write three sentences about your day.'),say('Ман мехоҳам ҷавобатро дуруст фаҳмам. Метавонӣ як мисол биёрӣ?','Хочу правильно понять твой ответ. Можешь привести пример?','I want to understand you correctly. Could you give me an example?')];
+ return prompts[teacherTurns.length%prompts.length];
+}
+function sendTeacherMessage(event){event.preventDefault();const input=document.getElementById('teacherInput');if(!input||!input.value.trim())return;const msg=input.value.trim();teacherAdd(current==='tg'?'Ту':current==='ru'?'Ты':'You',msg);const reply=teacherReply(msg);teacherAdd('Miss Easy',reply);teacherTurns.push({user:msg,reply});input.value='';}
+
+
+update();
+updateLevelUI();
+</script>
+</body>
+</html>
